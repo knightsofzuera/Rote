@@ -1,0 +1,154 @@
+<style>
+    .rote-wrapper {
+        display: flex;
+        flex-direction: row-reverse; 
+        background: #000; color: #fff;
+        font-family: "Segoe UI", Roboto, Arial, sans-serif;
+        height: 600px; border: 1px solid #333;
+        position: relative; overflow: hidden;
+    }
+
+    #side-panel { width: 320px; padding: 25px; background: #000; border-left: 1px solid #333; z-index: 10; overflow-y: auto; }
+    #rote-map-container { position: relative; flex: 1; background: #000; overflow: hidden; }
+
+    .map-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transition: opacity 0.5s; }
+    .hidden-layer { opacity: 0; pointer-events: none; }
+    .active-layer { opacity: 1; pointer-events: all; }
+
+    .tatooine-map { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+    .tatooine-map img { max-height: 100%; max-width: 100%; display: block; }
+
+    /* Estilos Mapa Galáctico */
+    #layer-galactic svg { width: auto; height: 100%; display: block; margin: 0 auto; }
+    .planet circle { stroke-width: 3px; cursor: pointer; transition: 0.2s; }
+    .planet:hover circle { stroke-width: 5px; stroke: #fff; }
+    
+    .planet-dark circle { stroke:#ff5555; fill:rgba(255,85,85,0.2); }
+    .planet-light circle { stroke:#55aaff; fill:rgba(85,170,255,0.2); }
+    .planet-mixed circle { stroke:#55ff99; fill:rgba(85,255,153,0.2); }
+
+    #back-btn { position: absolute; top: 20px; left: 20px; z-index: 20; background: #000; border: 1px solid #fff; color: #fff; padding: 8px 12px; cursor: pointer; display: none; }
+
+    /* FORMATO DE TEXTOS */
+    .p-name { font-size: 24px; font-weight: bold; margin-bottom: 5px; color: #fff; }
+    .p-zone { font-size: 14px; color: #aaa; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 10px; }
+    .p-label { font-size: 16px; font-weight: bold; color: #ffd700; margin-bottom: 5px; }
+    .p-data { font-size: 15px; margin-bottom: 20px; line-height: 1.5; color: #eee; }
+    .p-notes-title { font-size: 13px; font-weight: bold; color: #6cbcff; text-transform: uppercase; margin-bottom: 10px; letter-spacing: 1px; }
+    .p-notes-list { font-size: 13px; color: #ccc; padding-left: 18px; margin: 0; list-style-type: disc; }
+    .p-notes-list li { margin-bottom: 8px; }
+</style>
+
+<div class="rote-wrapper">
+    <button id="back-btn">← VOLVER AL MAPA GALÁCTICO</button>
+    <div id="side-panel">
+        <div id="info-content" style="color:#666; font-style:italic;">Selecciona un planeta del mapa...</div>
+    </div>
+
+    <div id="rote-map-container">
+        <div id="layer-galactic" class="map-layer active-layer">
+            <svg viewBox="0 0 1276 764">
+                <image href="http://zuerasknights.rf.gd/wp-content/uploads/2026/01/map_rote.png" width="1276" height="764" />
+                
+                <g class="planet planet-dark" data-name="Mustafar" data-zone="1" data-side="Lado Oscuro" data-gp1="116.4M" data-gp2="186.2M" data-gp3="248.3M" data-n1="Prioridad absoluta en Pelotones." data-n2="Misiones de combate R5 requeridas."><circle cx="515" cy="570" r="18" /></g>
+                <g class="planet planet-mixed" data-name="Corellia" data-zone="1" data-side="Mixto" data-gp1="111.7M" data-gp2="178.7M" data-gp3="238.3M" data-n1="Coordinar despliegue de naves."><circle cx="630" cy="510" r="18" /></g>
+                <g class="planet planet-light" data-name="Coruscant" data-zone="1" data-side="Lado Luminoso" data-gp1="116.4M" data-gp2="186.2M" data-gp3="248.3M" data-n1="Misión de combate: Equipos R5."><circle cx="746" cy="571" r="18" /></g>
+                
+                <g class="planet planet-dark" data-name="Geonosis" data-zone="2" data-side="Lado Oscuro" data-gp1="148.1M" data-gp2="237.0M" data-gp3="316.0M" data-n1="Misión de naves crítica."><circle cx="465" cy="481" r="18" /></g>
+                <g class="planet planet-mixed" data-name="Felucia" data-zone="2" data-side="Mixto" data-gp1="148.1M" data-gp2="237.0M" data-gp3="316.0M" data-n1="Misión especial de gremio disponible."><circle cx="672" cy="397" r="18" /></g>
+                <g class="planet planet-light" data-name="Bracca" data-zone="2" data-side="Lado Luminoso" data-gp1="142.2M" data-gp2="227.6M" data-gp3="303.5M"><circle cx="798" cy="486" r="18" /></g>
+                
+                <g class="planet planet-dark" data-name="Dathomir" data-zone="3" data-side="Lado Oscuro" data-gp1="158.9M" data-gp2="254.3M" data-gp3="339.1M"><circle cx="324" cy="491" r="18" /></g>
+                <g class="planet planet-mixed" id="btn-tatooine" data-name="Tatooine" data-zone="3" data-side="Mixto" data-gp1="190.9M" data-gp2="305.5M" data-gp3="407.3M" data-n1="Misión de Reva disponible." data-n2="Nodos de combate de dificultad alta."><circle cx="609" cy="312" r="18" /></g>
+                <g class="planet planet-light" data-name="Kashyyyk" data-zone="3" data-side="Lado Luminoso" data-gp1="190.9M" data-gp2="305.5M" data-gp3="407.3M"><circle cx="954" cy="484" r="18" /></g>
+                <g class="planet planet-light" data-name="Zeffo" data-zone="3" data-side="Lado Luminoso" data-gp1="143.5M" data-gp2="229.7M" data-gp3="287.1M" data-n1="Desbloqueo de misión planetaria."><circle cx="800" cy="350" r="18" /></g>
+                
+                <g class="planet planet-dark" data-name="Haven Medical" data-zone="4" data-side="Lado Oscuro" data-gp1="235.1M" data-gp2="400.2M" data-gp3="500.3M"><circle cx="259" cy="387" r="18" /></g>
+                <g class="planet planet-mixed" data-name="Mandalore" data-zone="4" data-side="Mixto" data-gp1="197.7M" data-gp2="316.3M" data-gp3="396.4M" data-n1="Misión especial de Bo-Katan."><circle cx="516" cy="236" r="18" /></g>
+                <g class="planet planet-mixed" data-name="Kessel" data-zone="4" data-side="Mixto" data-gp1="235.1M" data-gp2="400.2M" data-gp3="500.3M"><circle cx="735" cy="229" r="18" /></g>
+                <g class="planet planet-light" data-name="Lothal" data-zone="4" data-side="Lado Luminoso" data-gp1="246.7M" data-gp2="419.9M" data-gp3="524.9M"><circle cx="1015" cy="399" r="18" /></g>
+                
+                <g class="planet planet-dark" data-name="Malachor" data-zone="5" data-side="Lado Oscuro" data-gp1="31.2M" data-gp2="620.4M" data-gp3="729.9M"><circle cx="240" cy="262" r="18" /></g>
+                <g class="planet planet-mixed" data-name="Vandor" data-zone="5" data-side="Mixto" data-gp1="341.2M" data-gp2="620.4M" data-gp3="729.9M"><circle cx="670" cy="132" r="18" /></g>
+                <g class="planet planet-light" data-name="Ring of Kafrene" data-zone="5" data-side="Lado Luminoso" data-gp1="341.2M" data-gp2="620.4M" data-gp3="729.9M"><circle cx="1015" cy="260" r="18" /></g>
+                
+                <g class="planet planet-dark" data-name="Death Star" data-zone="6" data-side="Lado Oscuro" data-gp1="582.6M" data-gp2="1059.3M" data-gp3="1246.2M"><circle cx="261" cy="157" r="18" /></g>
+                <g class="planet planet-mixed" data-name="Hoth" data-zone="6" data-side="Mixto" data-gp1="582.6M" data-gp2="1059.63M" data-gp3="1246.20M"><circle cx="787" cy="72" r="18" /></g>
+                <g class="planet planet-light" data-name="Scarif" data-zone="6" data-side="Lado Luminoso" data-gp1="555.7M" data-gp2="1010.3M" data-gp3="1188.60M"><circle cx="1003" cy="146" r="18" /></g>
+            </svg>
+        </div>
+
+        <div id="layer-tatooine" class="map-layer hidden-layer">
+            <div class="tatooine-map">
+                <img src="http://zuerasknights.rf.gd/wp-content/uploads/2026/01/Tatooine.png" alt="Tatooine">
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    const sidePanel = document.getElementById('info-content');
+    const layerGalactic = document.getElementById('layer-galactic');
+    const layerTatooine = document.getElementById('layer-tatooine');
+    const backBtn = document.getElementById('back-btn');
+
+    function renderInfo(el) {
+        const name = el.getAttribute('data-name');
+        const zone = el.getAttribute('data-zone');
+        const side = el.getAttribute('data-side');
+        const gp1 = el.getAttribute('data-gp1');
+        const gp2 = el.getAttribute('data-gp2');
+        const gp3 = el.getAttribute('data-gp3');
+        const n1 = el.getAttribute('data-n1');
+        const n2 = el.getAttribute('data-n2');
+
+        let notesHTML = "";
+        if (n1 || n2) {
+            notesHTML = `<ul class="p-notes-list">${n1 ? `<li>${n1}</li>` : ''}${n2 ? `<li>${n2}</li>` : ''}</ul>`;
+        } else {
+            notesHTML = `<div style="font-size:13px; color:#555; font-style:italic;">Sin notas tácticas adicionales.</div>`;
+        }
+
+        sidePanel.innerHTML = `
+            <div class="p-name">${name}</div>
+            ${zone ? `<div class="p-zone">Sector ${zone} · ${side}</div>` : ''}
+            ${gp1 ? `
+                <div class="p-label">Puntos de Guerra (Estrellas)</div>
+                <div class="p-data">
+                    ★☆☆: ${gp1}<br>
+                    ★★☆: ${gp2}<br>
+                    ★★★: ${gp3}
+                </div>` : ''}
+            <div class="p-notes-title">Instrucciones Tácticas</div>
+            ${notesHTML}
+        `;
+    }
+
+    // Al hacer clic en Tatooine
+    document.getElementById('btn-tatooine').addEventListener('click', function() {
+        layerGalactic.classList.add('hidden-layer');
+        layerTatooine.classList.remove('hidden-layer');
+        layerTatooine.classList.add('active-layer');
+        backBtn.style.display = 'block';
+        renderInfo(this);
+    });
+
+    // Delegación de clics para el resto de planetas
+    document.addEventListener('click', function(e) {
+        const el = e.target.closest('.planet');
+        if (el && el.id !== 'btn-tatooine') {
+            renderInfo(el);
+        }
+    });
+
+    // Botón Volver
+    backBtn.addEventListener('click', function() {
+        layerTatooine.classList.remove('active-layer');
+        layerTatooine.classList.add('hidden-layer');
+        layerGalactic.classList.remove('hidden-layer');
+        backBtn.style.display = 'none';
+        sidePanel.innerHTML = '<div style="color:#666; font-style:italic;">Selecciona un planeta del mapa...</div>';
+    });
+})();
+</script>
