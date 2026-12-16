@@ -623,36 +623,20 @@
         { cx: 260, cy: 190 },
         { cx: 460, cy: 190 },
         { cx: 340, cy: 360 },
-        { cx: 520, cy: 360 }
+        { cx: 520, cy: 360 },
+        { cx: 220, cy: 280 },
+        { cx: 560, cy: 260 }
     ];
 
-    function buildPlanetNodes(planetName, spec) {
-        const total = spec.total || 1;
-        const shipsCount = spec.ships || 0;
-        const specialCount = spec.special || 0;
+    function buildPlanetNodes(planetName, total) {
         const nodes = [];
-
         for (let i = 0; i < total; i++) {
-            let ringClass = 'node-combat';
-            let kindLabel = 'Misión de Combate';
-            let typeLabel = 'Combate Terrestre';
-
-            if (i < shipsCount) {
-                ringClass = 'node-ships';
-                kindLabel = 'Misión de Naves';
-                typeLabel = 'Combate Espacial';
-            } else if (i < shipsCount + specialCount) {
-                ringClass = 'node-special';
-                kindLabel = spec.specialLabel || 'Misión Especial';
-                typeLabel = spec.specialLabel || 'Nodo Especial';
-            }
-
             const pos = INITIAL_COORDS[i % INITIAL_COORDS.length];
             nodes.push({
                 id: `nodo-${i + 1}`,
-                ringClass,
-                title: `${kindLabel} ${i + 1} (${planetName})`,
-                type: `${typeLabel} · ${planetName}`,
+                ringClass: 'node-combat',
+                title: `Nodo ${i + 1} (${planetName})`,
+                type: `Nodo ROTE · ${planetName}`,
                 req: 'Por definir',
                 notes: [
                     'Usa "Colocar al clic" o cx / cy / r para situar este anillo.'
@@ -666,12 +650,12 @@
         return nodes;
     }
 
-    function createPlanetEntry(planetName, spec) {
+    function createPlanetEntry(planetName, total) {
         return {
-            label: spec.label || planetName,
+            label: planetName,
             image: `./Planetas/${planetName}.webp`,
             viewBox: '0 0 1000 628',
-            nodes: buildPlanetNodes(planetName, spec)
+            nodes: buildPlanetNodes(planetName, total)
         };
     }
 
@@ -756,25 +740,25 @@
                 }
             ]
         },
-        Corellia: createPlanetEntry('Corellia', { total: 3, ships: 1, special: 1, specialLabel: 'Nodo de Moneda' }),
-        Coruscant: createPlanetEntry('Coruscant', { total: 4, ships: 1 }),
-        Dathomir: createPlanetEntry('Dathomir', { total: 4, special: 1, specialLabel: 'Nodo de Moneda' }),
-        'Estrella de la Muerte': createPlanetEntry('Estrella de la Muerte', { total: 4, ships: 1 }),
-        Felucia: createPlanetEntry('Felucia', { total: 4, ships: 1 }),
-        Geonosis: createPlanetEntry('Geonosis', { total: 4, ships: 1 }),
-        Haven: createPlanetEntry('Haven', { total: 4, special: 1, specialLabel: 'Nodo de Moneda' }),
-        Hoth: createPlanetEntry('Hoth', { total: 4, ships: 1 }),
-        Kafrene: createPlanetEntry('Kafrene', { total: 4, ships: 1 }),
-        Kashyyyk: createPlanetEntry('Kashyyyk', { total: 3, ships: 1, special: 1, specialLabel: 'Misión Especial' }),
-        Kessel: createPlanetEntry('Kessel', { total: 3, ships: 1, special: 1, specialLabel: 'Misión Especial' }),
-        Lothal: createPlanetEntry('Lothal', { total: 3, ships: 1 }),
-        Malachor: createPlanetEntry('Malachor', { total: 4 }),
-        Mandalore: createPlanetEntry('Mandalore', { total: 3, ships: 1 }),
-        Mustafar: createPlanetEntry('Mustafar', { total: 4, ships: 1 }),
-        Scarif: createPlanetEntry('Scarif', { total: 4, ships: 1 }),
-        Tatooine: createPlanetEntry('Tatooine', { total: 3, ships: 1, special: 2, specialLabel: 'Monedas / Especial' }),
-        Vandor: createPlanetEntry('Vandor', { total: 3, ships: 1, special: 1, specialLabel: 'Misión Especial' }),
-        Zeffo: createPlanetEntry('Zeffo', { total: 3, ships: 1, special: 1, specialLabel: 'Misión Especial' })
+        Corellia: createPlanetEntry('Corellia', 5),
+        Coruscant: createPlanetEntry('Coruscant', 5),
+        Dathomir: createPlanetEntry('Dathomir', 5),
+        'Estrella de la Muerte': createPlanetEntry('Estrella de la Muerte', 5),
+        Felucia: createPlanetEntry('Felucia', 5),
+        Geonosis: createPlanetEntry('Geonosis', 5),
+        Haven: createPlanetEntry('Haven', 5),
+        Hoth: createPlanetEntry('Hoth', 5),
+        Kafrene: createPlanetEntry('Kafrene', 5),
+        Kashyyyk: createPlanetEntry('Kashyyyk', 5),
+        Kessel: createPlanetEntry('Kessel', 5),
+        Lothal: createPlanetEntry('Lothal', 4),
+        Malachor: createPlanetEntry('Malachor', 4),
+        Mandalore: createPlanetEntry('Mandalore', 4),
+        Mustafar: createPlanetEntry('Mustafar', 5),
+        Scarif: createPlanetEntry('Scarif', 5),
+        Tatooine: createPlanetEntry('Tatooine', 6),
+        Vandor: createPlanetEntry('Vandor', 5),
+        Zeffo: createPlanetEntry('Zeffo', 5)
     };
 
     document.addEventListener('DOMContentLoaded', function() {
