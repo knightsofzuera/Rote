@@ -215,6 +215,16 @@
             text-align: center;
         }
 
+        .cal-row input[type="color"] {
+            width: 38px;
+            height: 26px;
+            padding: 0;
+            border: 1px solid #444;
+            border-radius: 3px;
+            background: transparent;
+            cursor: pointer;
+        }
+
         .cal-toggle-btn {
             width: 100%;
             background: #1a1f2e;
@@ -558,6 +568,13 @@
                 <input id="cal-r" type="number" step="1" min="5" max="120" title="Radio">
             </div>
 
+            <div class="cal-row">
+                <label for="cal-color">Color:</label>
+                <input id="cal-color" type="color" title="Color del anillo">
+                <button id="cal-color-blue" type="button" class="cal-btn" style="padding:4px 8px; border-color:#55aaff; color:#7dd3fc;">Azul</button>
+                <button id="cal-color-reset" type="button" class="cal-btn" style="padding:4px 8px;">Reset</button>
+            </div>
+
             <div class="cal-nudge-grid">
                 <button type="button" class="cal-btn" data-dx="-2" data-dy="0">← -2</button>
                 <button type="button" class="cal-btn" data-dx="2" data-dy="0">+2 →</button>
@@ -660,6 +677,8 @@
     document.addEventListener('DOMContentLoaded', function() {
         // Pon en true si quieres volver a abrir el Anillo ROTE por defecto
         const CALIBRATE_MODE = true;
+        const DEFAULT_BLUE_COLOR = '#55aaff';
+        const COLOR_STORAGE_KEY = `rote_node_colors_${(document.getElementById('planet-map-container')?.getAttribute('data-planet-label') || 'planet').toLowerCase().replace(/[^a-z0-9]+/g, '_')}_v1`;
 
         const sidePanel = document.getElementById('info-content');
         const nodes = Array.from(document.querySelectorAll('.node-ring'));
@@ -673,6 +692,9 @@
         const calCx = document.getElementById('cal-cx');
         const calCy = document.getElementById('cal-cy');
         const calR = document.getElementById('cal-r');
+        const calColor = document.getElementById('cal-color');
+        const calColorBlue = document.getElementById('cal-color-blue');
+        const calColorReset = document.getElementById('cal-color-reset');
         const calOutput = document.getElementById('cal-output');
         const calCopyBtn = document.getElementById('cal-copy-btn');
         const calCopyAllBtn = document.getElementById('cal-copy-all-btn');
@@ -689,6 +711,68 @@
         let activeNode = nodes[0] || null;
         let placeOnClickEnabled = false;
         let skipNextNodeClick = false;
+
+        function loadSavedColors() {
+            try {
+                return JSON.parse(localStorage.getItem(COLOR_STORAGE_KEY)) || {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveColors(map) {
+            try {
+                localStorage.setItem(COLOR_STORAGE_KEY, JSON.stringify(map));
+            } catch (e) {
+                // Ignorar si no está disponible
+            }
+        }
+
+        const savedColors = loadSavedColors();
+
+        function hexToRgba(hex, alpha) {
+            const clean = (hex || '').replace('#', '');
+            if (clean.length !== 6) return '';
+            const r = parseInt(clean.slice(0, 2), 16);
+            const g = parseInt(clean.slice(2, 4), 16);
+            const b = parseInt(clean.slice(4, 6), 16);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        function getDefaultColorForNode() {
+            return DEFAULT_BLUE_COLOR;
+        }
+
+        function applyNodeColor(nodeEl, hex) {
+            if (!nodeEl) return;
+            const circle = nodeEl.querySelector('circle');
+            if (!circle) return;
+
+            if (hex) {
+                circle.style.stroke = hex;
+                circle.style.fill = hexToRgba(hex, 0.22) || hex;
+            } else {
+                circle.style.stroke = '';
+                circle.style.fill = '';
+            }
+        }
+
+        // Reaplicar colores guardados al cargar
+        nodes.forEach(nodeEl => {
+            if (nodeEl.id && savedColors[nodeEl.id]) {
+                applyNodeColor(nodeEl, savedColors[nodeEl.id]);
+            }
+        });
+
+        function formatCircleSnippet(nodeEl) {
+            const circle = nodeEl ? nodeEl.querySelector('circle') : null;
+            const cx = circle ? Math.round(parseFloat(circle.getAttribute('cx')) || 0) : 0;
+            const cy = circle ? Math.round(parseFloat(circle.getAttribute('cy')) || 0) : 0;
+            const r = circle ? Math.round(parseFloat(circle.getAttribute('r')) || 24) : 24;
+            const customColor = nodeEl && nodeEl.id ? savedColors[nodeEl.id] : '';
+            const colorAttr = customColor ? ` data-color="${customColor}"` : '';
+            return `<circle cx="${cx}" cy="${cy}" r="${r}"${colorAttr} />`;
+        }
 
         function highlightNode(el) {
             nodes.forEach(n => n.classList.remove('selected'));
@@ -736,13 +820,7 @@
         }
 
         function getAllNodesSummary() {
-            return nodes.map(node => {
-                const circle = node.querySelector('circle');
-                const cx = circle ? Math.round(parseFloat(circle.getAttribute('cx')) || 0) : 0;
-                const cy = circle ? Math.round(parseFloat(circle.getAttribute('cy')) || 0) : 0;
-                const r = circle ? Math.round(parseFloat(circle.getAttribute('r')) || 24) : 24;
-                return `${node.id}: <circle cx="${cx}" cy="${cy}" r="${r}" />`;
-            }).join('\n');
+            return nodes.map(node => `${node.id}: ${formatCircleSnippet(node)}`).join('\n');
         }
 
         function copyTextToClipboard(text, okLabel, feedbackEl) {
@@ -788,13 +866,15 @@
             const cx = Math.round(parseFloat(circle.getAttribute('cx')) || 0);
             const cy = Math.round(parseFloat(circle.getAttribute('cy')) || 0);
             const r = Math.round(parseFloat(circle.getAttribute('r')) || 24);
+            const currentColor = (nodeEl.id && savedColors[nodeEl.id]) || getDefaultColorForNode(nodeEl);
 
             if (calSelect) calSelect.value = nodeEl.id;
             if (calCx) calCx.value = cx;
             if (calCy) calCy.value = cy;
             if (calR) calR.value = r;
+            if (calColor) calColor.value = currentColor;
             if (calOutput) {
-                calOutput.textContent = `<circle cx="${cx}" cy="${cy}" r="${r}" />`;
+                calOutput.textContent = formatCircleSnippet(nodeEl);
             }
         }
 
@@ -816,7 +896,7 @@
             calR.value = r;
 
             if (calOutput) {
-                calOutput.textContent = `<circle cx="${cx}" cy="${cy}" r="${r}" />`;
+                calOutput.textContent = formatCircleSnippet(activeNode);
             }
             if (calStatus) calStatus.textContent = 'Actualizado';
         }
@@ -895,6 +975,47 @@
             [calCx, calCy, calR].forEach(input => {
                 input.addEventListener('input', applyValuesToActiveNode);
             });
+
+            if (calColor) {
+                calColor.addEventListener('input', function() {
+                    if (!activeNode || !activeNode.id) return;
+                    savedColors[activeNode.id] = this.value;
+                    saveColors(savedColors);
+                    applyNodeColor(activeNode, this.value);
+                    if (calOutput) {
+                        calOutput.textContent = formatCircleSnippet(activeNode);
+                    }
+                    if (calStatus) calStatus.textContent = 'Color guardado';
+                });
+            }
+
+            if (calColorBlue) {
+                calColorBlue.addEventListener('click', function() {
+                    if (!activeNode || !activeNode.id) return;
+                    savedColors[activeNode.id] = DEFAULT_BLUE_COLOR;
+                    saveColors(savedColors);
+                    applyNodeColor(activeNode, DEFAULT_BLUE_COLOR);
+                    if (calColor) calColor.value = DEFAULT_BLUE_COLOR;
+                    if (calOutput) {
+                        calOutput.textContent = formatCircleSnippet(activeNode);
+                    }
+                    if (calStatus) calStatus.textContent = 'Azul aplicado';
+                });
+            }
+
+            if (calColorReset) {
+                calColorReset.addEventListener('click', function() {
+                    if (!activeNode || !activeNode.id) return;
+                    delete savedColors[activeNode.id];
+                    saveColors(savedColors);
+                    applyNodeColor(activeNode, null);
+                    if (calColor) calColor.value = getDefaultColorForNode(activeNode);
+                    if (calOutput) {
+                        calOutput.textContent = formatCircleSnippet(activeNode);
+                    }
+                    if (calStatus) calStatus.textContent = 'Color restablecido';
+                });
+            }
 
             document.querySelectorAll('.cal-btn[data-dx]').forEach(btn => {
                 btn.addEventListener('click', function() {
