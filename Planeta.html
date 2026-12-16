@@ -619,6 +619,23 @@
     </div>
 
     <script>
+    function createPlaceholderNode(planetName) {
+        return {
+            id: 'nodo-1',
+            ringClass: 'node-combat',
+            title: `Nodo inicial (${planetName})`,
+            type: 'Pendiente de calibrar',
+            req: 'Por definir',
+            notes: [
+                'Usa "Colocar al clic" o cx / cy / r para situar este anillo.'
+            ],
+            images: '',
+            cx: 500,
+            cy: 314,
+            r: 24
+        };
+    }
+
     const PLANET_DATA = {
         Bracca: {
             label: 'Bracca · Sector 2',
@@ -699,6 +716,120 @@
                     r: 24
                 }
             ]
+        },
+        Corellia: {
+            label: 'Corellia',
+            image: './Planetas/Corellia.webp',
+            viewBox: '0 0 1000 628',
+            nodes: [createPlaceholderNode('Corellia')]
+        },
+        Coruscant: {
+            label: 'Coruscant',
+            image: './Planetas/Coruscant.webp',
+            viewBox: '0 0 1000 628',
+            nodes: [createPlaceholderNode('Coruscant')]
+        },
+        Dathomir: {
+            label: 'Dathomir',
+            image: './Planetas/Dathomir.webp',
+            viewBox: '0 0 1000 628',
+            nodes: [createPlaceholderNode('Dathomir')]
+        },
+        'Estrella de la Muerte': {
+            label: 'Estrella de la Muerte',
+            image: './Planetas/Estrella de la Muerte.webp',
+            viewBox: '0 0 1000 628',
+            nodes: [createPlaceholderNode('Estrella de la Muerte')]
+        },
+        Felucia: {
+            label: 'Felucia',
+            image: './Planetas/Felucia.webp',
+            viewBox: '0 0 1000 628',
+            nodes: [createPlaceholderNode('Felucia')]
+        },
+        Geonosis: {
+            label: 'Geonosis',
+            image: './Planetas/Geonosis.webp',
+            viewBox: '0 0 1000 628',
+            nodes: [createPlaceholderNode('Geonosis')]
+        },
+        Haven: {
+            label: 'Haven',
+            image: './Planetas/Haven.webp',
+            viewBox: '0 0 1000 628',
+            nodes: [createPlaceholderNode('Haven')]
+        },
+        Hoth: {
+            label: 'Hoth',
+            image: './Planetas/Hoth.webp',
+            viewBox: '0 0 1000 628',
+            nodes: [createPlaceholderNode('Hoth')]
+        },
+        Kafrene: {
+            label: 'Kafrene',
+            image: './Planetas/Kafrene.webp',
+            viewBox: '0 0 1000 628',
+            nodes: [createPlaceholderNode('Kafrene')]
+        },
+        Kashyyyk: {
+            label: 'Kashyyyk',
+            image: './Planetas/Kashyyyk.webp',
+            viewBox: '0 0 1000 628',
+            nodes: [createPlaceholderNode('Kashyyyk')]
+        },
+        Kessel: {
+            label: 'Kessel',
+            image: './Planetas/Kessel.webp',
+            viewBox: '0 0 1000 628',
+            nodes: [createPlaceholderNode('Kessel')]
+        },
+        Lothal: {
+            label: 'Lothal',
+            image: './Planetas/Lothal.webp',
+            viewBox: '0 0 1000 628',
+            nodes: [createPlaceholderNode('Lothal')]
+        },
+        Malachor: {
+            label: 'Malachor',
+            image: './Planetas/Malachor.webp',
+            viewBox: '0 0 1000 628',
+            nodes: [createPlaceholderNode('Malachor')]
+        },
+        Mandalore: {
+            label: 'Mandalore',
+            image: './Planetas/Mandalore.webp',
+            viewBox: '0 0 1000 628',
+            nodes: [createPlaceholderNode('Mandalore')]
+        },
+        Mustafar: {
+            label: 'Mustafar',
+            image: './Planetas/Mustafar.webp',
+            viewBox: '0 0 1000 628',
+            nodes: [createPlaceholderNode('Mustafar')]
+        },
+        Scarif: {
+            label: 'Scarif',
+            image: './Planetas/Scarif.webp',
+            viewBox: '0 0 1000 628',
+            nodes: [createPlaceholderNode('Scarif')]
+        },
+        Tatooine: {
+            label: 'Tatooine',
+            image: './Planetas/Tatooine.webp',
+            viewBox: '0 0 1000 628',
+            nodes: [createPlaceholderNode('Tatooine')]
+        },
+        Vandor: {
+            label: 'Vandor',
+            image: './Planetas/Vandor.webp',
+            viewBox: '0 0 1000 628',
+            nodes: [createPlaceholderNode('Vandor')]
+        },
+        Zeffo: {
+            label: 'Zeffo',
+            image: './Planetas/Zeffo.webp',
+            viewBox: '0 0 1000 628',
+            nodes: [createPlaceholderNode('Zeffo')]
         }
     };
 
