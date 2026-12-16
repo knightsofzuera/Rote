@@ -184,99 +184,6 @@
             margin-bottom: 8px;
         }
 
-        .p-color-box {
-            margin-top: 16px;
-            padding-top: 14px;
-            border-top: 1px solid #2a2a2a;
-        }
-
-        .p-swatches {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-
-        .p-swatch {
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            border: 2px solid rgba(255, 255, 255, 0.35);
-            cursor: pointer;
-            padding: 0;
-        }
-
-        .p-swatch:hover {
-            transform: scale(1.1);
-            border-color: #fff;
-        }
-
-        .p-color-controls {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-        }
-
-        .p-color-picker {
-            width: 38px;
-            height: 30px;
-            padding: 0;
-            border: 1px solid #444;
-            background: transparent;
-            cursor: pointer;
-        }
-
-        .p-reset-btn,
-        .p-export-btn {
-            padding: 6px 10px;
-            background: #141414;
-            border: 1px solid #555;
-            color: #ddd;
-            font-size: 12px;
-            border-radius: 3px;
-            cursor: pointer;
-        }
-
-        .p-reset-btn:hover,
-        .p-export-btn:hover {
-            background: #252525;
-            color: #fff;
-        }
-
-        .p-export-section {
-            margin-top: 12px;
-            padding-top: 12px;
-            border-top: 1px dashed #2d2d2d;
-        }
-
-        .p-export-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 8px;
-        }
-
-        .p-export-preview {
-            width: 100%;
-            min-height: 76px;
-            margin-top: 8px;
-            padding: 8px;
-            background: #0c0c0c;
-            border: 1px solid #2e2e2e;
-            color: #9be7ff;
-            font-family: Consolas, Monaco, monospace;
-            font-size: 11px;
-            resize: vertical;
-        }
-
-        .p-export-status {
-            margin-top: 6px;
-            font-size: 11px;
-            color: #7ee787;
-            min-height: 15px;
-        }
-
         .p-page-box {
             margin-top: 16px;
             padding-top: 14px;
@@ -386,151 +293,12 @@
     <script>
     document.addEventListener('DOMContentLoaded', function() {
         const OPEN_MODE = 'manual'; // 'panel' | 'tab' | 'same' | 'manual'
-        const STORAGE_KEY = 'rote_planet_ring_colors_v1';
-        const PRESET_COLORS = ['#ff5555', '#55aaff', '#55ff99', '#ffd700', '#c084fc', '#ffffff'];
 
         const sidePanel = document.getElementById('info-content');
         const layerGalactic = document.getElementById('layer-galactic');
         const layerTatooine = document.getElementById('layer-tatooine');
         const backBtn = document.getElementById('back-btn');
         const planets = document.querySelectorAll('.planet');
-
-        function loadSavedColors() {
-            try {
-                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-            } catch (e) {
-                return {};
-            }
-        }
-
-        function saveColors(map) {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
-            } catch (e) {
-                // Ignorar si el almacenamiento está restringido
-            }
-        }
-
-        const savedColors = loadSavedColors();
-
-        function hexToRgba(hex, alpha) {
-            const clean = hex.replace('#', '');
-            if (clean.length !== 6) return '';
-            const r = parseInt(clean.slice(0, 2), 16);
-            const g = parseInt(clean.slice(2, 4), 16);
-            const b = parseInt(clean.slice(4, 6), 16);
-            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-        }
-
-        function applyRingColor(planetEl, hexColor) {
-            const circle = planetEl ? planetEl.querySelector('circle') : null;
-            if (!circle) return;
-
-            if (hexColor) {
-                circle.style.stroke = hexColor;
-                circle.style.fill = hexToRgba(hexColor, 0.25) || hexColor;
-            } else {
-                circle.style.stroke = '';
-                circle.style.fill = '';
-            }
-        }
-
-        function getActiveCustomColorsMap() {
-            const map = {};
-            planets.forEach(el => {
-                if (!el.id) return;
-                const attrColor = el.getAttribute('data-color');
-                const color = savedColors[el.id] || attrColor || '';
-                if (color) {
-                    map[el.id] = color;
-                }
-            });
-            return map;
-        }
-
-        function buildAttributesSnippet() {
-            const activeMap = getActiveCustomColorsMap();
-            const entries = Object.entries(activeMap);
-            if (!entries.length) {
-                return '<!-- Sin colores personalizados activos -->';
-            }
-            return entries
-                .map(([id, hex]) => `${id}: data-color="${hex}"`)
-                .join('\n');
-        }
-
-        function buildExportedHtmlString() {
-            const activeMap = getActiveCustomColorsMap();
-            let html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-
-            planets.forEach(el => {
-                if (!el.id) return;
-                const color = activeMap[el.id];
-                const idEscaped = el.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                const tagRegex = new RegExp(`(<g\\b[^>]*\\bid=["']${idEscaped}["'][^>]*)(>)`, 'i');
-
-                html = html.replace(tagRegex, (match, startTag, closeBracket) => {
-                    let cleanedStart = startTag.replace(/\s+data-color=["'][^"']*["']/gi, '');
-                    if (color) {
-                        cleanedStart += ` data-color="${color}"`;
-                    }
-                    return `${cleanedStart}${closeBracket}`;
-                });
-            });
-
-            return html;
-        }
-
-        function triggerHtmlDownload() {
-            const htmlContent = buildExportedHtmlString();
-            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'Mapa Rote.html';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-        }
-
-        function refreshExportUI(statusMessage) {
-            const preview = document.getElementById('planet-export-preview');
-            const status = document.getElementById('planet-export-status');
-            if (preview) {
-                preview.value = buildAttributesSnippet();
-            }
-            if (status && typeof statusMessage === 'string') {
-                status.textContent = statusMessage;
-            }
-        }
-
-        function setPlanetColor(planetEl, hexColor) {
-            if (!planetEl || !planetEl.id) return;
-            if (hexColor) {
-                savedColors[planetEl.id] = hexColor;
-                planetEl.setAttribute('data-color', hexColor);
-            } else {
-                delete savedColors[planetEl.id];
-                planetEl.removeAttribute('data-color');
-            }
-            saveColors(savedColors);
-            applyRingColor(planetEl, hexColor);
-            refreshExportUI('');
-        }
-
-        // Aplicar colores al cargar (prioridad: data-color en HTML, luego localStorage)
-        planets.forEach(el => {
-            const attrColor = el.getAttribute('data-color');
-            const initialColor = attrColor || savedColors[el.id] || '';
-            if (initialColor) {
-                if (attrColor) {
-                    savedColors[el.id] = attrColor;
-                }
-                applyRingColor(el, initialColor);
-            }
-        });
-        saveColors(savedColors);
 
         function setLayerActive(layer, active) {
             if (!layer) return;
@@ -557,13 +325,6 @@
                 .join(' ');
 
             return `Abrir ${capitalized}`;
-        }
-
-        function getDefaultColorForPlanet(el) {
-            if (!el) return '#55aaff';
-            if (el.classList.contains('planet-dark')) return '#ff5555';
-            if (el.classList.contains('planet-mixed')) return '#55ff99';
-            return '#55aaff';
         }
 
         function renderInfo(el) {
@@ -595,31 +356,6 @@
                    </div>`
                 : '';
 
-            const currentColor = el.getAttribute('data-color') || savedColors[el.id] || getDefaultColorForPlanet(el);
-            const swatchesHTML = PRESET_COLORS.map(hex =>
-                `<button type="button" class="p-swatch" data-color="${hex}" style="background:${hex};" title="Color ${hex}"></button>`
-            ).join('');
-
-            const colorBoxHTML = `
-                <div class="p-color-box">
-                    <div class="p-notes-title">Color del Anillo</div>
-                    <div class="p-swatches">${swatchesHTML}</div>
-                    <div class="p-color-controls">
-                        <input type="color" id="planet-color-picker" class="p-color-picker" value="${currentColor}" aria-label="Elegir color del anillo">
-                        <button type="button" id="planet-color-reset" class="p-reset-btn">Restablecer</button>
-                    </div>
-                    <div class="p-export-section">
-                        <div class="p-notes-title">Publicar para toda la web</div>
-                        <div class="p-export-actions">
-                            <button type="button" id="planet-copy-attrs" class="p-export-btn">Copiar atributos</button>
-                            <button type="button" id="planet-download-html" class="p-export-btn">Descargar HTML</button>
-                        </div>
-                        <textarea id="planet-export-preview" class="p-export-preview" readonly aria-label="Atributos data-color exportados">${buildAttributesSnippet()}</textarea>
-                        <div id="planet-export-status" class="p-export-status"></div>
-                    </div>
-                </div>
-            `;
-
             sidePanel.innerHTML = `
                 <div class="p-name">${name}</div>
                 ${zone ? `<div class="p-zone">Sector ${zone} · ${side}</div>` : ''}
@@ -632,56 +368,8 @@
                     </div>` : ''}
                 <div class="p-notes-title">Instrucciones Tácticas</div>
                 ${notesHTML}
-                ${colorBoxHTML}
                 ${linkHTML}
             `;
-
-            const picker = document.getElementById('planet-color-picker');
-            const resetBtn = document.getElementById('planet-color-reset');
-            const copyAttrsBtn = document.getElementById('planet-copy-attrs');
-            const downloadHtmlBtn = document.getElementById('planet-download-html');
-            const swatchBtns = sidePanel.querySelectorAll('.p-swatch');
-
-            swatchBtns.forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const hex = this.getAttribute('data-color');
-                    setPlanetColor(el, hex);
-                    if (picker) picker.value = hex;
-                });
-            });
-
-            if (picker) {
-                picker.addEventListener('input', function() {
-                    setPlanetColor(el, this.value);
-                });
-            }
-
-            if (resetBtn) {
-                resetBtn.addEventListener('click', function() {
-                    setPlanetColor(el, null);
-                    if (picker) picker.value = getDefaultColorForPlanet(el);
-                });
-            }
-
-            if (copyAttrsBtn) {
-                copyAttrsBtn.addEventListener('click', function() {
-                    const text = buildAttributesSnippet();
-                    if (navigator.clipboard && navigator.clipboard.writeText) {
-                        navigator.clipboard.writeText(text)
-                            .then(() => refreshExportUI('Atributos copiados al portapapeles.'))
-                            .catch(() => refreshExportUI('Selecciona y copia los atributos del cuadro.'));
-                    } else {
-                        refreshExportUI('Selecciona y copia los atributos del cuadro.');
-                    }
-                });
-            }
-
-            if (downloadHtmlBtn) {
-                downloadHtmlBtn.addEventListener('click', function() {
-                    triggerHtmlDownload();
-                    refreshExportUI('Descargado Mapa Rote.html con los colores guardados.');
-                });
-            }
         }
 
         function openPlanetPage(page) {
