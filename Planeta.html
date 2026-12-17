@@ -169,6 +169,21 @@
             display: none;
         }
 
+        #calibrator-box.minimized {
+            width: auto;
+            min-width: 195px;
+            padding: 8px 10px;
+        }
+
+        #calibrator-box.minimized .cal-body {
+            display: none;
+        }
+
+        #calibrator-box.minimized .cal-header {
+            margin-bottom: 0;
+            gap: 10px;
+        }
+
         .cal-header {
             display: flex;
             justify-content: space-between;
@@ -179,6 +194,29 @@
             font-size: 12px;
             text-transform: uppercase;
             letter-spacing: 0.6px;
+        }
+
+        .cal-header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cal-min-btn {
+            background: #1b1f2b;
+            color: #ffd700;
+            border: 1px solid #4a5568;
+            border-radius: 3px;
+            padding: 2px 7px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1.2;
+        }
+
+        .cal-min-btn:hover {
+            background: #2d3748;
+            border-color: #ffd700;
         }
 
         .cal-row {
@@ -513,6 +551,15 @@
                 overflow: visible;
             }
 
+            #back-btn {
+                position: fixed;
+                top: 12px;
+                left: 12px;
+                z-index: 40;
+                padding: 7px 12px;
+                font-size: 11px;
+            }
+
             #planet-map-container {
                 height: 60vh;
                 min-height: 360px;
@@ -531,6 +578,10 @@
                 width: 100%;
                 margin: 10px 0 0 0;
             }
+
+            #calibrator-box.minimized {
+                width: 100%;
+            }
         }
     </style>
 </head>
@@ -545,46 +596,51 @@
 
         <div id="calibrator-box">
             <div class="cal-header">
-                <span>Anillo ROTE</span>
+                <div class="cal-header-left">
+                    <span>Anillo ROTE</span>
+                    <button id="cal-minimize-btn" type="button" class="cal-min-btn" title="Minimizar o expandir Anillo ROTE">_</button>
+                </div>
                 <span id="cal-status" style="color:#9ae6b4; font-weight:normal;">Listo</span>
             </div>
 
-            <div class="cal-row">
-                <label for="cal-node-select">Nodo:</label>
-                <select id="cal-node-select"></select>
-            </div>
+            <div class="cal-body">
+                <div class="cal-row">
+                    <label for="cal-node-select">Nodo:</label>
+                    <select id="cal-node-select"></select>
+                </div>
 
-            <button id="cal-place-toggle" type="button" class="cal-toggle-btn">
-                Colocar al clic: DESACTIVADO
-            </button>
+                <button id="cal-place-toggle" type="button" class="cal-toggle-btn">
+                    Colocar al clic: DESACTIVADO
+                </button>
 
-            <div class="cal-row">
-                <label>cx / cy / r:</label>
-                <input id="cal-cx" type="number" step="1" title="Coordenada X">
-                <input id="cal-cy" type="number" step="1" title="Coordenada Y">
-                <input id="cal-r" type="number" step="1" min="5" max="120" title="Radio">
-            </div>
+                <div class="cal-row">
+                    <label>cx / cy / r:</label>
+                    <input id="cal-cx" type="number" step="1" title="Coordenada X">
+                    <input id="cal-cy" type="number" step="1" title="Coordenada Y">
+                    <input id="cal-r" type="number" step="1" min="5" max="120" title="Radio">
+                </div>
 
-            <div class="cal-row">
-                <label for="cal-color">Color:</label>
-                <input id="cal-color" type="color" title="Color del anillo">
-                <button id="cal-color-blue" type="button" class="cal-btn" style="padding:4px 8px; border-color:#55aaff; color:#7dd3fc;">Azul</button>
-                <button id="cal-color-reset" type="button" class="cal-btn" style="padding:4px 8px;">Reset</button>
-            </div>
+                <div class="cal-row">
+                    <label for="cal-color">Color:</label>
+                    <input id="cal-color" type="color" title="Color del anillo">
+                    <button id="cal-color-blue" type="button" class="cal-btn" style="padding:4px 8px; border-color:#55aaff; color:#7dd3fc;">Azul</button>
+                    <button id="cal-color-reset" type="button" class="cal-btn" style="padding:4px 8px;">Reset</button>
+                </div>
 
-            <div class="cal-nudge-grid">
-                <button type="button" class="cal-btn" data-dx="-2" data-dy="0">← -2</button>
-                <button type="button" class="cal-btn" data-dx="2" data-dy="0">+2 →</button>
-                <button type="button" class="cal-btn" data-dx="0" data-dy="-2">↑ -2</button>
-                <button type="button" class="cal-btn" data-dx="0" data-dy="2">↓ +2</button>
-            </div>
+                <div class="cal-nudge-grid">
+                    <button type="button" class="cal-btn" data-dx="-2" data-dy="0">← -2</button>
+                    <button type="button" class="cal-btn" data-dx="2" data-dy="0">+2 →</button>
+                    <button type="button" class="cal-btn" data-dx="0" data-dy="-2">↑ -2</button>
+                    <button type="button" class="cal-btn" data-dx="0" data-dy="2">↓ +2</button>
+                </div>
 
-            <div class="cal-actions">
-                <button id="cal-copy-btn" type="button" class="cal-btn-copy">Copiar nodo</button>
-                <button id="cal-copy-all-btn" type="button" class="cal-btn-copy-all">Guardar todo</button>
-                <button id="cal-finish-btn" type="button" class="cal-btn-finish" title="Ocultar herramienta de ajuste">Terminar</button>
+                <div class="cal-actions">
+                    <button id="cal-copy-btn" type="button" class="cal-btn-copy">Copiar nodo</button>
+                    <button id="cal-copy-all-btn" type="button" class="cal-btn-copy-all">Guardar todo</button>
+                    <button id="cal-finish-btn" type="button" class="cal-btn-finish" title="Ocultar herramienta de ajuste">Terminar</button>
+                </div>
+                <div id="cal-output" class="cal-output"></div>
             </div>
-            <div id="cal-output" class="cal-output"></div>
         </div>
 
         <div id="side-panel">
@@ -710,6 +766,7 @@
         const nodes = Array.from(document.querySelectorAll('.node-ring'));
 
         const calBox = document.getElementById('calibrator-box');
+        const calMinimizeBtn = document.getElementById('cal-minimize-btn');
         const calSelect = document.getElementById('cal-node-select');
         const calPlaceToggle = document.getElementById('cal-place-toggle');
         const calCx = document.getElementById('cal-cx');
@@ -731,9 +788,20 @@
         const modalCopyFeedback = document.getElementById('modal-copy-feedback');
 
         let calibratorOpen = CALIBRATE_MODE;
+        let calibratorMinimized = false;
         let activeNode = nodes[0] || null;
         let placeOnClickEnabled = false;
         let skipNextNodeClick = false;
+
+        function setMinimized(minimized) {
+            calibratorMinimized = minimized;
+            if (!calBox) return;
+            calBox.classList.toggle('minimized', calibratorMinimized);
+            if (calMinimizeBtn) {
+                calMinimizeBtn.textContent = calibratorMinimized ? '▢' : '_';
+                calMinimizeBtn.title = calibratorMinimized ? 'Abrir Anillo ROTE' : 'Minimizar Anillo ROTE';
+            }
+        }
 
         function loadSavedColors() {
             try {
@@ -955,6 +1023,13 @@
 
         if (calibratorOpen && calBox) {
             calBox.style.display = 'block';
+            setMinimized(false);
+
+            if (calMinimizeBtn) {
+                calMinimizeBtn.addEventListener('click', function() {
+                    setMinimized(!calibratorMinimized);
+                });
+            }
 
             nodes.forEach((node, index) => {
                 const option = document.createElement('option');
