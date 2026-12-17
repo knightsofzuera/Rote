@@ -468,6 +468,56 @@
             background: #7dd3fc;
         }
 
+        .p-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #fff;
+        }
+
+        .p-zone {
+            font-size: 14px;
+            color: #aaa;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+
+        .p-label {
+            font-size: 16px;
+            font-weight: bold;
+            color: #ffd700;
+            margin-bottom: 5px;
+        }
+
+        .p-data {
+            font-size: 15px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            color: #eee;
+        }
+
+        .p-notes-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #6cbcff;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .p-notes-list {
+            font-size: 13px;
+            color: #ccc;
+            padding-left: 18px;
+            margin: 0 0 18px 0;
+            list-style-type: disc;
+        }
+
+        .p-notes-list li {
+            margin-bottom: 8px;
+        }
+
         .n-planet {
             font-size: 12px;
             text-transform: uppercase;
@@ -678,6 +728,7 @@
         </div>
     </div>
 
+    <script src="./datos-planetas.js"></script>
     <script src="./datos-nodos.js"></script>
     <script>
     const FALLBACK_PLANET_DATA = {
@@ -721,17 +772,30 @@
         ) || availableKeys[0] || 'Bracca';
         const currentPlanet = PLANET_DATA[matchedKey] || FALLBACK_PLANET_DATA.Bracca;
 
-        document.title = `${matchedKey} - Mapa Táctico ROTE`;
+        const galaxyDataMap = (typeof GALAXY_PLANETS_DATA !== 'undefined' && GALAXY_PLANETS_DATA) || {};
+        const matchedGalaxyKey = Object.keys(galaxyDataMap).find(k => {
+            const keyLower = k.toLowerCase();
+            const reqLower = requestedPlanet.toLowerCase();
+            const matchLower = matchedKey.toLowerCase();
+            const pageVal = ((galaxyDataMap[k] && galaxyDataMap[k].page) || '').toLowerCase();
+            return keyLower === reqLower
+                || keyLower === matchLower
+                || (reqLower && keyLower.startsWith(reqLower + ' '))
+                || (reqLower && pageVal.includes(`planeta=${reqLower}`));
+        });
+        const indexPlanetData = (matchedGalaxyKey && galaxyDataMap[matchedGalaxyKey]) || {};
+        const displayPlanetName = matchedGalaxyKey || matchedKey;
+
+        document.title = `${displayPlanetName} - Mapa Táctico ROTE`;
 
         const sidePanel = document.getElementById('info-content');
         const svg = document.getElementById('planet-svg');
         const planetImage = document.getElementById('planet-image');
         const nodesLayer = document.getElementById('nodes-layer');
         const mapContainer = document.getElementById('planet-map-container');
-        const planetLabel = currentPlanet.label || matchedKey;
+        const planetLabel = currentPlanet.label || displayPlanetName;
 
         if (mapContainer) mapContainer.setAttribute('data-planet-label', planetLabel);
-        if (sidePanel) sidePanel.textContent = `Selecciona un nodo de batalla en ${matchedKey}...`;
         if (svg && currentPlanet.viewBox) svg.setAttribute('viewBox', currentPlanet.viewBox);
         if (planetImage) {
             planetImage.setAttribute('href', currentPlanet.image);
@@ -765,6 +829,40 @@
                 return g.outerHTML;
             }).join('');
         }
+
+        function renderIndexPlanetInfo() {
+            if (!sidePanel) return;
+
+            const zone = indexPlanetData.zone || '';
+            const side = indexPlanetData.side || '';
+            const gp = Array.isArray(indexPlanetData.gp) ? indexPlanetData.gp : [];
+            const gp1 = gp[0] || '';
+            const gp2 = gp[1] || '';
+            const gp3 = gp[2] || '';
+            const notes = Array.isArray(indexPlanetData.notes)
+                ? indexPlanetData.notes.filter(Boolean)
+                : [];
+
+            const notesHTML = notes.length
+                ? `<ul class="p-notes-list">${notes.map(note => `<li>${note}</li>`).join('')}</ul>`
+                : `<div style="font-size:13px; color:#555; font-style:italic; margin-bottom:14px;">Sin notas tácticas adicionales.</div>`;
+
+            sidePanel.innerHTML = `
+                <div class="p-name">${displayPlanetName}</div>
+                ${(zone || side) ? `<div class="p-zone">${[zone ? `Sector ${zone}` : '', side].filter(Boolean).join(' · ')}</div>` : ''}
+                ${gp1 ? `
+                    <div class="p-label">Puntos de Guerra (Estrellas)</div>
+                    <div class="p-data">
+                        ★☆☆: ${gp1}<br>
+                        ★★☆: ${gp2}<br>
+                        ★★★: ${gp3}
+                    </div>` : ''}
+                <div class="p-notes-title">Instrucciones Tácticas</div>
+                ${notesHTML}
+            `;
+        }
+
+        renderIndexPlanetInfo();
 
         const COLOR_STORAGE_KEY = `rote_node_colors_${matchedKey.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_v1`;
         const nodes = Array.from(document.querySelectorAll('.node-ring'));
@@ -873,8 +971,27 @@
             if (el) el.classList.add('selected');
         }
 
+        function hasNodeInformedData(el) {
+            if (!el) return false;
+            const title = (el.getAttribute('data-title') || '').trim();
+            const type = (el.getAttribute('data-type') || '').trim();
+            const req = (el.getAttribute('data-req') || '').trim();
+            const notes = [
+                el.getAttribute('data-n1'),
+                el.getAttribute('data-n2'),
+                el.getAttribute('data-n3')
+            ].map(n => (n || '').trim()).filter(Boolean);
+            const images = (el.getAttribute('data-images') || '').trim();
+            return Boolean(title || type || req || notes.length || images);
+        }
+
         function renderNodeInfo(el) {
-            if (!el) return;
+            if (!el || !hasNodeInformedData(el)) {
+                highlightNode(null);
+                renderIndexPlanetInfo();
+                return;
+            }
+
             const title = el.getAttribute('data-title');
             const type = el.getAttribute('data-type');
             const req = el.getAttribute('data-req');
@@ -1043,7 +1160,6 @@
             });
 
             if (activeNode) {
-                highlightNode(activeNode);
                 syncCalibratorFromNode(activeNode);
             }
 
@@ -1172,8 +1288,13 @@
                     e.stopPropagation();
                     return;
                 }
-                highlightNode(this);
-                renderNodeInfo(this);
+                if (hasNodeInformedData(this)) {
+                    highlightNode(this);
+                    renderNodeInfo(this);
+                } else {
+                    highlightNode(null);
+                    renderIndexPlanetInfo();
+                }
                 if (calibratorOpen) {
                     syncCalibratorFromNode(this);
                 }

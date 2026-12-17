@@ -32,12 +32,76 @@
         }
 
         #side-panel {
+            position: relative;
             width: 340px;
+            min-width: 240px;
+            max-width: 75vw;
             padding: 25px;
             background: #000;
             border-left: 1px solid #333;
             z-index: 10;
             overflow-y: auto;
+            flex-shrink: 0;
+        }
+
+        /* Barra divisoria en el borde izquierdo de #side-panel */
+        #panel-resizer {
+            position: absolute;
+            top: 0;
+            left: -4px;
+            width: 8px;
+            height: 100%;
+            cursor: col-resize;
+            z-index: 30;
+            background: transparent;
+            transition: background 0.15s ease;
+        }
+
+        #panel-resizer::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 3px;
+            width: 2px;
+            height: 100%;
+            background: transparent;
+            transition: background 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        #panel-resizer:hover::after,
+        #panel-resizer.resizing::after {
+            background: #6cbcff;
+            box-shadow: 0 0 8px rgba(108, 188, 255, 0.75);
+        }
+
+        /* Indicador visual del ancho mientras se arrastra */
+        #resize-badge {
+            position: fixed;
+            top: 14px;
+            right: 16px;
+            z-index: 50;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #6cbcff;
+            background: rgba(12, 16, 24, 0.92);
+            border: 1px solid #6cbcff;
+            border-radius: 4px;
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(-4px);
+            transition: opacity 0.15s ease, transform 0.15s ease;
+        }
+
+        #resize-badge.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        body.is-resizing,
+        body.is-resizing * {
+            cursor: col-resize !important;
+            user-select: none !important;
         }
 
         #rote-map-container {
@@ -234,18 +298,28 @@
             }
 
             #side-panel {
-                width: 100%;
+                width: 100% !important;
+                max-width: none;
                 border-left: none;
                 border-top: 1px solid #333;
                 max-height: none;
+            }
+
+            #panel-resizer,
+            #resize-badge {
+                display: none;
             }
         }
     </style>
 </head>
 <body>
+    <div id="resize-badge">340 px</div>
+
     <div class="rote-wrapper">
         <button id="back-btn" type="button">← VOLVER AL MAPA GALÁCTICO</button>
+
         <div id="side-panel">
+            <div id="panel-resizer" title="Arrastra para ajustar el ancho del panel"></div>
             <div id="info-content" style="color:#666; font-style:italic;">Selecciona un planeta del mapa...</div>
         </div>
 
@@ -294,13 +368,108 @@
     <script>
     document.addEventListener('DOMContentLoaded', function() {
         const OPEN_MODE = 'manual'; // 'panel' | 'tab' | 'same' | 'manual'
+        const STORAGE_KEY = 'rote_side_panel_width_px';
 
+        const sidePanelEl = document.getElementById('side-panel');
+        const resizer = document.getElementById('panel-resizer');
+        const resizeBadge = document.getElementById('resize-badge');
         const sidePanel = document.getElementById('info-content');
         const layerGalactic = document.getElementById('layer-galactic');
         const layerTatooine = document.getElementById('layer-tatooine');
         const backBtn = document.getElementById('back-btn');
         const planets = document.querySelectorAll('.planet');
 
+        // --- Redimensión del panel lateral ---
+        function getPanelBounds() {
+            const minWidth = 240;
+            const maxWidth = Math.max(minWidth + 80, Math.floor(window.innerWidth * 0.75));
+            return { minWidth, maxWidth };
+        }
+
+        function setPanelWidth(widthPx, save = true) {
+            if (!sidePanelEl) return;
+            const { minWidth, maxWidth } = getPanelBounds();
+            const clamped = Math.min(maxWidth, Math.max(minWidth, Math.round(widthPx)));
+            sidePanelEl.style.width = clamped + 'px';
+            if (resizeBadge) {
+                resizeBadge.textContent = clamped + ' px';
+            }
+            if (save) {
+                try {
+                    localStorage.setItem(STORAGE_KEY, String(clamped));
+                } catch (e) {}
+            }
+        }
+
+        // Restaurar ancho guardado si existe
+        try {
+            const savedWidth = parseInt(localStorage.getItem(STORAGE_KEY), 10);
+            if (!Number.isNaN(savedWidth) && savedWidth > 0) {
+                setPanelWidth(savedWidth, false);
+            }
+        } catch (e) {}
+
+        if (resizer && sidePanelEl) {
+            let isDragging = false;
+            let startX = 0;
+            let startWidth = 0;
+
+            resizer.addEventListener('pointerdown', function(e) {
+                if (window.innerWidth <= 820) return;
+                isDragging = true;
+                startX = e.clientX;
+                startWidth = sidePanelEl.getBoundingClientRect().width;
+
+                resizer.classList.add('resizing');
+                document.body.classList.add('is-resizing');
+                if (resizeBadge) {
+                    resizeBadge.textContent = Math.round(startWidth) + ' px';
+                    resizeBadge.classList.add('visible');
+                }
+                resizer.setPointerCapture(e.pointerId);
+                e.preventDefault();
+            });
+
+            resizer.addEventListener('pointermove', function(e) {
+                if (!isDragging) return;
+                // El panel está a la derecha: mover el ratón a la izquierda (deltaX < 0) lo hace más ancho
+                const deltaX = e.clientX - startX;
+                setPanelWidth(startWidth - deltaX, true);
+            });
+
+            function stopDragging(e) {
+                if (!isDragging) return;
+                isDragging = false;
+                resizer.classList.remove('resizing');
+                document.body.classList.remove('is-resizing');
+                if (resizeBadge) {
+                    resizeBadge.classList.remove('visible');
+                }
+                if (e && resizer.hasPointerCapture && resizer.hasPointerCapture(e.pointerId)) {
+                    resizer.releasePointerCapture(e.pointerId);
+                }
+            }
+
+            resizer.addEventListener('pointerup', stopDragging);
+            resizer.addEventListener('pointercancel', stopDragging);
+
+            // Doble clic en el divisor para volver al ancho por defecto (340px)
+            resizer.addEventListener('dblclick', function() {
+                setPanelWidth(340, true);
+                if (resizeBadge) {
+                    resizeBadge.classList.add('visible');
+                    setTimeout(() => resizeBadge.classList.remove('visible'), 900);
+                }
+            });
+        }
+
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 820 && sidePanelEl && sidePanelEl.style.width) {
+                setPanelWidth(parseInt(sidePanelEl.style.width, 10), false);
+            }
+        });
+
+        // --- Lógica del mapa ---
         function setLayerActive(layer, active) {
             if (!layer) return;
             layer.classList.toggle('active-layer', active);
