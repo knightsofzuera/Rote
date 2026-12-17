@@ -1,26 +1,26 @@
 
-Corellia.webp 	3 nodos, 1 de naves y uno de moneda
-Coruscant.webp	4 nodos y uno de naves
+Corellia.webp 	5 nodos
+Coruscant.webp	5 nodos
 
-Dathomir.webp	4 nodos y uno de moneda
+Dathomir.webp	5 nodos 
 
-Estrella de la Muerte.webp	4 nodos y uno de naves
-Felucia.webp	4 nodos y uno de naves
-Geonosis.webp	4 nodos y uno de naves
+Estrella de la Muerte.webp	5 nodos 
+Felucia.webp	5 nodos 
+Geonosis.webp	5 nodos
 	
-Haven.webp	4 nodos y uno de moneda
+Haven.webp	5 nodos
 
-Hoth.webp	4 nodos y uno de naves
-Kafrene.webp	4 nodos y uno de naves
-Kashyyyk.webp	3 nodos, 1 de naves, 1 especial
-Kessel.webp	3 nodos, 1 de naves, 1 especial
-Lothal.webp	3 nodos y uno de naves
+Hoth.webp	5 nodos
+Kafrene.webp	5 nodos
+Kashyyyk.webp	5 nodos
+Kessel.webp	5 nodos
+Lothal.webp	4 nodos
 Malachor.webp	4 nodos
-Mandalore.webp	3 nodos y uno de naves
-Mustafar.webp	4 nodos y uno de naves
-Scarif.webp	4 nodos y uno de naves
-Tatooine.webp	3 nodos, uno de naves, uno de monedas y uno especial
-Vandor.webp	3 nodos, uno de naves y uno especial
-Zeffo.webp	3 nodos, 1 de naves, 1 especial
+Mandalore.webp	4 nodos
+Mustafar.webp	5 nodos
+Scarif.webp	5 nodos
+Tatooine.webp	6 nodos
+Vandor.webp	5 nodos
+Zeffo.webp	5 nodos
 
              
