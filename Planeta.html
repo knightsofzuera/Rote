@@ -171,8 +171,8 @@
 
         #calibrator-box.minimized {
             width: auto;
-            min-width: 195px;
-            padding: 8px 10px;
+            min-width: 220px;
+            padding: 9px 12px;
         }
 
         #calibrator-box.minimized .cal-body {
@@ -181,13 +181,14 @@
 
         #calibrator-box.minimized .cal-header {
             margin-bottom: 0;
-            gap: 10px;
+            gap: 12px;
         }
 
         .cal-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 8px;
             font-weight: bold;
             color: #ffd700;
             margin-bottom: 8px;
@@ -196,27 +197,29 @@
             letter-spacing: 0.6px;
         }
 
-        .cal-header-left {
+        .cal-header-actions {
             display: flex;
             align-items: center;
             gap: 8px;
         }
 
         .cal-min-btn {
-            background: #1b1f2b;
+            background: #23293a;
             color: #ffd700;
-            border: 1px solid #4a5568;
-            border-radius: 3px;
-            padding: 2px 7px;
+            border: 1px solid #ffd700;
+            border-radius: 4px;
+            padding: 3px 8px;
             font-size: 11px;
             font-weight: bold;
+            text-transform: none;
+            letter-spacing: 0;
             cursor: pointer;
             line-height: 1.2;
         }
 
         .cal-min-btn:hover {
-            background: #2d3748;
-            border-color: #ffd700;
+            background: #ffd700;
+            color: #000;
         }
 
         .cal-row {
@@ -555,7 +558,7 @@
                 position: fixed;
                 top: 12px;
                 left: 12px;
-                z-index: 40;
+                z-index: 50;
                 padding: 7px 12px;
                 font-size: 11px;
             }
@@ -576,11 +579,12 @@
             #calibrator-box {
                 position: static;
                 width: 100%;
-                margin: 10px 0 0 0;
+                margin: 44px 0 0 0;
             }
 
             #calibrator-box.minimized {
                 width: 100%;
+                margin: 44px 0 0 0;
             }
         }
     </style>
@@ -596,11 +600,11 @@
 
         <div id="calibrator-box">
             <div class="cal-header">
-                <div class="cal-header-left">
-                    <span>Anillo ROTE</span>
-                    <button id="cal-minimize-btn" type="button" class="cal-min-btn" title="Minimizar o expandir Anillo ROTE">_</button>
+                <span>Anillo ROTE</span>
+                <div class="cal-header-actions">
+                    <span id="cal-status" style="color:#9ae6b4; font-weight:normal;">Listo</span>
+                    <button id="cal-minimize-btn" type="button" class="cal-min-btn" title="Minimizar o expandir Anillo ROTE">Minimizar</button>
                 </div>
-                <span id="cal-status" style="color:#9ae6b4; font-weight:normal;">Listo</span>
             </div>
 
             <div class="cal-body">
@@ -798,7 +802,7 @@
             if (!calBox) return;
             calBox.classList.toggle('minimized', calibratorMinimized);
             if (calMinimizeBtn) {
-                calMinimizeBtn.textContent = calibratorMinimized ? '▢' : '_';
+                calMinimizeBtn.textContent = calibratorMinimized ? 'Abrir' : 'Minimizar';
                 calMinimizeBtn.title = calibratorMinimized ? 'Abrir Anillo ROTE' : 'Minimizar Anillo ROTE';
             }
         }
