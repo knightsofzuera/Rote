@@ -618,48 +618,9 @@
         </div>
     </div>
 
+    <script src="./datos-nodos.js"></script>
     <script>
-    const INITIAL_COORDS = [
-        { cx: 260, cy: 190 },
-        { cx: 460, cy: 190 },
-        { cx: 340, cy: 360 },
-        { cx: 520, cy: 360 },
-        { cx: 220, cy: 280 },
-        { cx: 560, cy: 260 }
-    ];
-
-    function buildPlanetNodes(planetName, total) {
-        const nodes = [];
-        for (let i = 0; i < total; i++) {
-            const pos = INITIAL_COORDS[i % INITIAL_COORDS.length];
-            nodes.push({
-                id: `nodo-${i + 1}`,
-                ringClass: 'node-combat',
-                title: `Nodo ${i + 1} (${planetName})`,
-                type: `Nodo ROTE · ${planetName}`,
-                req: 'Por definir',
-                notes: [
-                    'Usa "Colocar al clic" o cx / cy / r para situar este anillo.'
-                ],
-                images: '',
-                cx: pos.cx,
-                cy: pos.cy,
-                r: 24
-            });
-        }
-        return nodes;
-    }
-
-    function createPlanetEntry(planetName, total) {
-        return {
-            label: planetName,
-            image: `./Planetas/${planetName}.webp`,
-            viewBox: '0 0 1000 628',
-            nodes: buildPlanetNodes(planetName, total)
-        };
-    }
-
-    const PLANET_DATA = {
+    const FALLBACK_PLANET_DATA = {
         Bracca: {
             label: 'Bracca · Sector 2',
             image: './Planetas/Bracca.webp',
@@ -679,87 +640,14 @@
                     cx: 262,
                     cy: 178,
                     r: 24
-                },
-                {
-                    id: 'nodo-combate-2',
-                    ringClass: 'node-combat',
-                    title: 'Misión de Combate (Centro)',
-                    type: 'Combate Terrestre · Lado Luminoso',
-                    req: 'Personajes Lado Luminoso · Reliquia 6+',
-                    notes: [
-                        'Recomendado: JMK, JML o Rey.',
-                        'Guardar habilidades de limpieza para la segunda oleada.'
-                    ],
-                    images: '',
-                    cx: 465,
-                    cy: 165,
-                    r: 24
-                },
-                {
-                    id: 'nodo-combate-3',
-                    ringClass: 'node-combat',
-                    title: 'Misión de Combate (Este)',
-                    type: 'Combate Terrestre · Lado Luminoso',
-                    req: 'Personajes Lado Luminoso · Reliquia 6+',
-                    notes: [
-                        'Cuidado con los contraataques en el turno inicial.'
-                    ],
-                    images: '',
-                    cx: 576,
-                    cy: 227,
-                    r: 24
-                },
-                {
-                    id: 'nodo-naves',
-                    ringClass: 'node-ships',
-                    title: 'Misión de Naves',
-                    type: 'Combate Espacial · Lado Luminoso',
-                    req: 'Naves Lado Luminoso · 7★',
-                    notes: [
-                        'Profundity o Negotiator ofrecen mayor consistencia.',
-                        'Eliminar primero los atacantes enemigos clave.'
-                    ],
-                    images: '',
-                    cx: 638,
-                    cy: 97,
-                    r: 24
-                },
-                {
-                    id: 'nodo-especial',
-                    ringClass: 'node-special',
-                    title: 'Misión Especial / Objetivo Clave',
-                    type: 'Nodo Especial · Sector 2',
-                    req: 'Requisitos específicos del nodo (R6+)',
-                    notes: [
-                        'Completar antes del cierre de fase para maximizar recompensas.'
-                    ],
-                    images: '',
-                    cx: 283,
-                    cy: 383,
-                    r: 24
                 }
             ]
-        },
-        Corellia: createPlanetEntry('Corellia', 5),
-        Coruscant: createPlanetEntry('Coruscant', 5),
-        Dathomir: createPlanetEntry('Dathomir', 5),
-        'Estrella de la Muerte': createPlanetEntry('Estrella de la Muerte', 5),
-        Felucia: createPlanetEntry('Felucia', 5),
-        Geonosis: createPlanetEntry('Geonosis', 5),
-        Haven: createPlanetEntry('Haven', 5),
-        Hoth: createPlanetEntry('Hoth', 5),
-        Kafrene: createPlanetEntry('Kafrene', 5),
-        Kashyyyk: createPlanetEntry('Kashyyyk', 5),
-        Kessel: createPlanetEntry('Kessel', 5),
-        Lothal: createPlanetEntry('Lothal', 4),
-        Malachor: createPlanetEntry('Malachor', 4),
-        Mandalore: createPlanetEntry('Mandalore', 4),
-        Mustafar: createPlanetEntry('Mustafar', 5),
-        Scarif: createPlanetEntry('Scarif', 5),
-        Tatooine: createPlanetEntry('Tatooine', 6),
-        Vandor: createPlanetEntry('Vandor', 5),
-        Zeffo: createPlanetEntry('Zeffo', 5)
+        }
     };
+
+    const PLANET_DATA = (typeof PLANET_NODES_DATA !== 'undefined')
+        ? PLANET_NODES_DATA
+        : FALLBACK_PLANET_DATA;
 
     document.addEventListener('DOMContentLoaded', function() {
         const CALIBRATE_MODE = true;
@@ -767,10 +655,11 @@
 
         const params = new URLSearchParams(window.location.search);
         const requestedPlanet = (params.get('planeta') || 'Bracca').trim();
-        const matchedKey = Object.keys(PLANET_DATA).find(
+        const availableKeys = Object.keys(PLANET_DATA);
+        const matchedKey = availableKeys.find(
             k => k.toLowerCase() === requestedPlanet.toLowerCase()
-        ) || 'Bracca';
-        const currentPlanet = PLANET_DATA[matchedKey];
+        ) || availableKeys[0] || 'Bracca';
+        const currentPlanet = PLANET_DATA[matchedKey] || FALLBACK_PLANET_DATA.Bracca;
 
         document.title = `${matchedKey} - Mapa Táctico ROTE`;
 
@@ -796,9 +685,9 @@
         }
 
         if (nodesLayer) {
-            nodesLayer.innerHTML = currentPlanet.nodes.map(n => {
+            nodesLayer.innerHTML = (currentPlanet.nodes || []).map((n, index) => {
                 const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-                g.id = n.id;
+                g.id = n.id || `nodo-${index + 1}`;
                 g.className.baseVal = `node-ring ${n.ringClass || 'node-combat'}`;
                 g.setAttribute('data-title', n.title || '');
                 g.setAttribute('data-type', n.type || '');
@@ -809,8 +698,8 @@
                 g.setAttribute('data-images', n.images || '');
 
                 const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-                circle.setAttribute('cx', n.cx);
-                circle.setAttribute('cy', n.cy);
+                circle.setAttribute('cx', n.cx != null ? n.cx : 260);
+                circle.setAttribute('cy', n.cy != null ? n.cy : 190);
                 circle.setAttribute('r', n.r != null ? n.r : 24);
                 g.appendChild(circle);
                 return g.outerHTML;

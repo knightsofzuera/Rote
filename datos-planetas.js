@@ -154,7 +154,7 @@ const GALAXY_PLANETS_DATA = {
         "zone": "6",
         "side": "Lado Luminoso",
         "gp": ["555.7M", "1010.3M", "1188.60M"],
-        "notes": [FELICIDADES, ACABAMOS DE GANAR LA GUERRA GALÁCTICA, AHORA A DISFRUTAR DE LOS PREMIOS!],
+        "notes": ["FELICIDADES, ACABAMOS DE GANAR LA GUERRA GALÁCTICA, AHORA A DISFRUTAR DE LOS PREMIOS!"],
         "page": "./Planeta.html?planeta=Scarif"
     }
 };
