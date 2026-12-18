@@ -108,11 +108,67 @@ const PLANET_NODES_DATA = {
         "image": "./Planetas/Dathomir.webp",
         "viewBox": "0 0 1000 628",
         "nodes": [
-            { "id": "nodo-1", "ringClass": "node-combat", "title": "Nodo 1 (Dathomir)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 260, "cy": 190, "r": 24 },
-            { "id": "nodo-2", "ringClass": "node-combat", "title": "Nodo 2 (Dathomir)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 460, "cy": 190, "r": 24 },
-            { "id": "nodo-3", "ringClass": "node-combat", "title": "Nodo 3 (Dathomir)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 340, "cy": 360, "r": 24 },
-            { "id": "nodo-4", "ringClass": "node-combat", "title": "Nodo 4 (Dathomir)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 520, "cy": 360, "r": 24 },
-            { "id": "nodo-5", "ringClass": "node-combat", "title": "Nodo 5 (Dathomir)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 220, "cy": 280, "r": 24 }
+            {
+                "id": "nodo-1",
+                "ringClass": "node-combat",
+                "title": "Nodo 1 (Dathomir)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 373,
+                "cy": 397,
+                "r": 24
+            },
+            {
+                "id": "nodo-2",
+                "ringClass": "node-combat",
+                "title": "Nodo 2 (Dathomir)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 464,
+                "cy": 266,
+                "r": 24
+            },
+            {
+                "id": "nodo-3",
+                "ringClass": "node-combat",
+                "title": "Nodo 3 (Dathomir)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 577,
+                "cy": 205,
+                "r": 24
+            },
+            {
+                "id": "nodo-4",
+                "ringClass": "node-combat",
+                "title": "Nodo 4 (Dathomir)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 608,
+                "cy": 340,
+                "r": 24
+            },
+            {
+                "id": "nodo-5",
+                "ringClass": "node-combat",
+                "title": "Nodo 5 (Dathomir)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "color": "#00ff00",
+                "cx": 230,
+                "cy": 389,
+                "r": 24
+            }
         ]
     },
     "Estrella de la Muerte": {
@@ -120,11 +176,67 @@ const PLANET_NODES_DATA = {
         "image": "./Planetas/Estrella de la Muerte.webp",
         "viewBox": "0 0 1000 628",
         "nodes": [
-            { "id": "nodo-1", "ringClass": "node-combat", "title": "Nodo 1 (Estrella de la Muerte)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 260, "cy": 190, "r": 24 },
-            { "id": "nodo-2", "ringClass": "node-combat", "title": "Nodo 2 (Estrella de la Muerte)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 460, "cy": 190, "r": 24 },
-            { "id": "nodo-3", "ringClass": "node-combat", "title": "Nodo 3 (Estrella de la Muerte)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 340, "cy": 360, "r": 24 },
-            { "id": "nodo-4", "ringClass": "node-combat", "title": "Nodo 4 (Estrella de la Muerte)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 520, "cy": 360, "r": 24 },
-            { "id": "nodo-5", "ringClass": "node-combat", "title": "Nodo 5 (Estrella de la Muerte)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 220, "cy": 280, "r": 24 }
+            {
+                "id": "nodo-1",
+                "ringClass": "node-combat",
+                "title": "Nodo 1 (Estrella de la Muerte)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 209,
+                "cy": 308,
+                "r": 24
+            },
+            {
+                "id": "nodo-2",
+                "ringClass": "node-combat",
+                "title": "Nodo 2 (Estrella de la Muerte)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 311,
+                "cy": 383,
+                "r": 24
+            },
+            {
+                "id": "nodo-3",
+                "ringClass": "node-combat",
+                "title": "Nodo 3 (Estrella de la Muerte)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 494,
+                "cy": 158,
+                "r": 24
+            },
+            {
+                "id": "nodo-4",
+                "ringClass": "node-combat",
+                "title": "Nodo 4 (Estrella de la Muerte)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 524,
+                "cy": 356,
+                "r": 24
+            },
+            {
+                "id": "nodo-5",
+                "ringClass": "node-combat",
+                "title": "Nodo 5 (Estrella de la Muerte)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "color": "#800080",
+                "cx": 607,
+                "cy": 159,
+                "r": 24
+            }
         ]
     },
     "Felucia": {
@@ -144,11 +256,66 @@ const PLANET_NODES_DATA = {
         "image": "./Planetas/Geonosis.webp",
         "viewBox": "0 0 1000 628",
         "nodes": [
-            { "id": "nodo-1", "ringClass": "node-combat", "title": "Nodo 1 (Geonosis)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 260, "cy": 190, "r": 24 },
-            { "id": "nodo-2", "ringClass": "node-combat", "title": "Nodo 2 (Geonosis)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 460, "cy": 190, "r": 24 },
-            { "id": "nodo-3", "ringClass": "node-combat", "title": "Nodo 3 (Geonosis)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 340, "cy": 360, "r": 24 },
-            { "id": "nodo-4", "ringClass": "node-combat", "title": "Nodo 4 (Geonosis)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 520, "cy": 360, "r": 24 },
-            { "id": "nodo-5", "ringClass": "node-combat", "title": "Nodo 5 (Geonosis)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 220, "cy": 280, "r": 24 }
+            {
+                "id": "nodo-1",
+                "ringClass": "node-combat",
+                "title": "Nodo 1 (Geonosis)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 222,
+                "cy": 370,
+                "r": 24
+            },
+            {
+                "id": "nodo-2",
+                "ringClass": "node-combat",
+                "title": "Nodo 2 (Geonosis)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 343,
+                "cy": 452,
+                "r": 24
+            },
+            {
+                "id": "nodo-3",
+                "ringClass": "node-combat",
+                "title": "Nodo 3 (Geonosis)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 445,
+                "cy": 342,
+                "r": 24
+            },
+            {
+                "id": "nodo-4",
+                "ringClass": "node-combat",
+                "title": "Nodo 4 (Geonosis)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 557,
+                "cy": 213,
+                "r": 24
+            },
+            {
+                "id": "nodo-5",
+                "ringClass": "node-combat",
+                "title": "Nodo 5 (Geonosis)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 577,
+                "cy": 494,
+                "r": 24
+            }
         ]
     },
     "Haven": {
@@ -156,11 +323,67 @@ const PLANET_NODES_DATA = {
         "image": "./Planetas/Haven.webp",
         "viewBox": "0 0 1000 628",
         "nodes": [
-            { "id": "nodo-1", "ringClass": "node-combat", "title": "Nodo 1 (Haven)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 260, "cy": 190, "r": 24 },
-            { "id": "nodo-2", "ringClass": "node-combat", "title": "Nodo 2 (Haven)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 460, "cy": 190, "r": 24 },
-            { "id": "nodo-3", "ringClass": "node-combat", "title": "Nodo 3 (Haven)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 340, "cy": 360, "r": 24 },
-            { "id": "nodo-4", "ringClass": "node-combat", "title": "Nodo 4 (Haven)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 520, "cy": 360, "r": 24 },
-            { "id": "nodo-5", "ringClass": "node-combat", "title": "Nodo 5 (Haven)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 220, "cy": 280, "r": 24 }
+            {
+                "id": "nodo-1",
+                "ringClass": "node-combat",
+                "title": "Nodo 1 (Haven)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 118,
+                "cy": 183,
+                "r": 24
+            },
+            {
+                "id": "nodo-2",
+                "ringClass": "node-combat",
+                "title": "Nodo 2 (Haven)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 271,
+                "cy": 128,
+                "r": 24
+            },
+            {
+                "id": "nodo-3",
+                "ringClass": "node-combat",
+                "title": "Nodo 3 (Haven)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 494,
+                "cy": 73,
+                "r": 24
+            },
+            {
+                "id": "nodo-4",
+                "ringClass": "node-combat",
+                "title": "Nodo 4 (Haven)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 525,
+                "cy": 285,
+                "r": 24
+            },
+            {
+                "id": "nodo-5",
+                "ringClass": "node-combat",
+                "title": "Nodo 5 (Haven)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "color": "#00ff00",
+                "cx": 209,
+                "cy": 320,
+                "r": 24
+            }
         ]
     },
     "Hoth": {
@@ -227,10 +450,54 @@ const PLANET_NODES_DATA = {
         "image": "./Planetas/Malachor.webp",
         "viewBox": "0 0 1000 628",
         "nodes": [
-            { "id": "nodo-1", "ringClass": "node-combat", "title": "Nodo 1 (Malachor)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 260, "cy": 190, "r": 24 },
-            { "id": "nodo-2", "ringClass": "node-combat", "title": "Nodo 2 (Malachor)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 460, "cy": 190, "r": 24 },
-            { "id": "nodo-3", "ringClass": "node-combat", "title": "Nodo 3 (Malachor)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 340, "cy": 360, "r": 24 },
-            { "id": "nodo-4", "ringClass": "node-combat", "title": "Nodo 4 (Malachor)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 520, "cy": 360, "r": 24 }
+            {
+                "id": "nodo-1",
+                "ringClass": "node-combat",
+                "title": "Nodo 1 (Malachor)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 170,
+                "cy": 315,
+                "r": 24
+            },
+            {
+                "id": "nodo-2",
+                "ringClass": "node-combat",
+                "title": "Nodo 2 (Malachor)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 220,
+                "cy": 184,
+                "r": 24
+            },
+            {
+                "id": "nodo-3",
+                "ringClass": "node-combat",
+                "title": "Nodo 3 (Malachor)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 434,
+                "cy": 370,
+                "r": 24
+            },
+            {
+                "id": "nodo-4",
+                "ringClass": "node-combat",
+                "title": "Nodo 4 (Malachor)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 475,
+                "cy": 246,
+                "r": 24
+            }
         ]
     },
     "Mandalore": {
@@ -249,11 +516,67 @@ const PLANET_NODES_DATA = {
         "image": "./Planetas/Mustafar.webp",
         "viewBox": "0 0 1000 628",
         "nodes": [
-            { "id": "nodo-1", "ringClass": "node-combat", "title": "Nodo 1 (Mustafar)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 260, "cy": 190, "r": 24 },
-            { "id": "nodo-2", "ringClass": "node-combat", "title": "Nodo 2 (Mustafar)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 460, "cy": 190, "r": 24 },
-            { "id": "nodo-3", "ringClass": "node-combat", "title": "Nodo 3 (Mustafar)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 340, "cy": 360, "r": 24 },
-            { "id": "nodo-4", "ringClass": "node-combat", "title": "Nodo 4 (Mustafar)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 520, "cy": 360, "r": 24 },
-            { "id": "nodo-5", "ringClass": "node-combat", "title": "Nodo 5 (Mustafar)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 220, "cy": 280, "r": 24 }
+            {
+                "id": "nodo-1",
+                "ringClass": "node-combat",
+                "title": "Nodo 1 (Mustafar)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 213,
+                "cy": 400,
+                "r": 24
+            },
+            {
+                "id": "nodo-2",
+                "ringClass": "node-combat",
+                "title": "Nodo 2 (Mustafar)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "color": "#800080",
+                "cx": 301,
+                "cy": 197,
+                "r": 24
+            },
+            {
+                "id": "nodo-3",
+                "ringClass": "node-combat",
+                "title": "Nodo 3 (Mustafar)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 452,
+                "cy": 247,
+                "r": 24
+            },
+            {
+                "id": "nodo-4",
+                "ringClass": "node-combat",
+                "title": "Nodo 4 (Mustafar)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 516,
+                "cy": 400,
+                "r": 24
+            },
+            {
+                "id": "nodo-5",
+                "ringClass": "node-combat",
+                "title": "Nodo 5 (Mustafar)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 613,
+                "cy": 182,
+                "r": 24
+            }
         ]
     },
     "Scarif": {
