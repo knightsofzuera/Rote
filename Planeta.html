@@ -816,6 +816,11 @@
                         <button id="cal-color-reset" type="button" class="cal-btn" style="padding:4px 8px;">Reset</button>
                     </div>
 
+                    <div class="cal-row">
+                        <label for="cal-stroke">Grosor:</label>
+                        <input id="cal-stroke" type="number" step="1" min="1" max="15" value="3" title="Grosor de línea (px)">
+                    </div>
+
                     <div class="cal-nudge-grid">
                         <button type="button" class="cal-btn" data-dx="-2" data-dy="0">← -2</button>
                         <button type="button" class="cal-btn" data-dx="2" data-dy="0">+2 →</button>
@@ -899,6 +904,7 @@
         const CALIBRATE_MODE = true;
         const EDITOR_MODE = true;
         const DEFAULT_BLUE_COLOR = '#55aaff';
+        const DEFAULT_STROKE_WIDTH = 3;
 
         const params = new URLSearchParams(window.location.search);
         const requestedPlanet = (params.get('planeta') || 'Bracca').trim();
@@ -916,6 +922,7 @@
 
         const planetSlug = matchedKey.toLowerCase().replace(/[^a-z0-9]+/g, '_');
         const COLOR_STORAGE_KEY = `rote_node_colors_${planetSlug}_v1`;
+        const STROKE_STORAGE_KEY = `rote_node_strokes_${planetSlug}_v1`;
 
         const sidePanel = document.getElementById('info-content');
         const svg = document.getElementById('planet-svg');
@@ -942,6 +949,16 @@
             } else {
                 circle.style.stroke = '';
                 circle.style.fill = '';
+            }
+        }
+
+        function applyStrokeToCircle(circle, strokeWidth) {
+            if (!circle) return;
+            const parsed = parseInt(strokeWidth, 10);
+            if (!Number.isNaN(parsed) && parsed > 0) {
+                circle.style.strokeWidth = `${parsed}px`;
+            } else {
+                circle.style.strokeWidth = '';
             }
         }
 
@@ -1024,29 +1041,33 @@
                 if (n.color) {
                     applyColorToCircle(circle, n.color);
                 }
+                if (n.strokeWidth != null) {
+                    applyStrokeToCircle(circle, n.strokeWidth);
+                }
 
                 g.appendChild(circle);
                 nodesLayer.appendChild(g);
             });
         }
 
-        function loadSavedColors() {
+        function loadJsonMap(key) {
             try {
-                return JSON.parse(localStorage.getItem(COLOR_STORAGE_KEY)) || {};
+                return JSON.parse(localStorage.getItem(key)) || {};
             } catch (e) {
                 return {};
             }
         }
 
-        function saveColors(map) {
+        function saveJsonMap(key, map) {
             try {
-                localStorage.setItem(COLOR_STORAGE_KEY, JSON.stringify(map));
+                localStorage.setItem(key, JSON.stringify(map));
             } catch (e) {
                 // Ignorar si no está disponible
             }
         }
 
-        const savedColors = loadSavedColors();
+        const savedColors = loadJsonMap(COLOR_STORAGE_KEY);
+        const savedStrokes = loadJsonMap(STROKE_STORAGE_KEY);
         const nodes = Array.from(document.querySelectorAll('.node-ring'));
 
         const calBox = document.getElementById('calibrator-box');
@@ -1059,6 +1080,7 @@
         const calColor = document.getElementById('cal-color');
         const calColorBlue = document.getElementById('cal-color-blue');
         const calColorReset = document.getElementById('cal-color-reset');
+        const calStroke = document.getElementById('cal-stroke');
         const calOutput = document.getElementById('cal-output');
         const calCopyBtn = document.getElementById('cal-copy-btn');
         const calCopyAllBtn = document.getElementById('cal-copy-all-btn');
@@ -1118,6 +1140,21 @@
             return getConfiguredColorForNode(nodeEl) || DEFAULT_BLUE_COLOR;
         }
 
+        function getConfiguredStrokeForNode(nodeEl) {
+            const nodeId = nodeEl && nodeEl.id;
+            const dataNode = nodeId ? planetNodesById[nodeId] : null;
+            const parsed = dataNode && dataNode.strokeWidth != null ? parseInt(dataNode.strokeWidth, 10) : NaN;
+            return (!Number.isNaN(parsed) && parsed > 0) ? parsed : DEFAULT_STROKE_WIDTH;
+        }
+
+        function getActiveStrokeForNode(nodeEl) {
+            if (nodeEl && nodeEl.id && savedStrokes[nodeEl.id] != null) {
+                const parsed = parseInt(savedStrokes[nodeEl.id], 10);
+                if (!Number.isNaN(parsed) && parsed > 0) return parsed;
+            }
+            return getConfiguredStrokeForNode(nodeEl);
+        }
+
         function applyNodeColor(nodeEl, hex) {
             if (!nodeEl) return;
             const circle = nodeEl.querySelector('circle');
@@ -1131,9 +1168,25 @@
             }
         }
 
+        function applyNodeStroke(nodeEl, strokeWidth) {
+            if (!nodeEl) return;
+            const circle = nodeEl.querySelector('circle');
+            if (!circle) return;
+
+            if (strokeWidth != null) {
+                applyStrokeToCircle(circle, strokeWidth);
+            } else {
+                const configured = getConfiguredStrokeForNode(nodeEl);
+                applyStrokeToCircle(circle, configured !== DEFAULT_STROKE_WIDTH ? configured : null);
+            }
+        }
+
         nodes.forEach(nodeEl => {
             if (nodeEl.id && savedColors[nodeEl.id]) {
                 applyNodeColor(nodeEl, savedColors[nodeEl.id]);
+            }
+            if (nodeEl.id && savedStrokes[nodeEl.id] != null) {
+                applyNodeStroke(nodeEl, savedStrokes[nodeEl.id]);
             }
         });
 
@@ -1143,8 +1196,10 @@
             const cy = circle ? Math.round(parseFloat(circle.getAttribute('cy')) || 0) : 0;
             const r = circle ? Math.round(parseFloat(circle.getAttribute('r')) || 24) : 24;
             const activeColor = (nodeEl && nodeEl.id && savedColors[nodeEl.id]) || getConfiguredColorForNode(nodeEl) || '';
+            const activeStroke = getActiveStrokeForNode(nodeEl);
             const colorAttr = activeColor ? ` data-color="${activeColor}"` : '';
-            return `<circle cx="${cx}" cy="${cy}" r="${r}"${colorAttr} />`;
+            const strokeAttr = activeStroke !== DEFAULT_STROKE_WIDTH ? ` data-stroke-width="${activeStroke}"` : '';
+            return `<circle cx="${cx}" cy="${cy}" r="${r}"${colorAttr}${strokeAttr} />`;
         }
 
         function highlightNode(el) {
@@ -1297,12 +1352,14 @@
             const cy = Math.round(parseFloat(circle.getAttribute('cy')) || 0);
             const r = Math.round(parseFloat(circle.getAttribute('r')) || 24);
             const currentColor = (nodeEl.id && savedColors[nodeEl.id]) || getDefaultColorForNode(nodeEl);
+            const currentStroke = getActiveStrokeForNode(nodeEl);
 
             if (calSelect) calSelect.value = nodeEl.id;
             if (calCx) calCx.value = cx;
             if (calCy) calCy.value = cy;
             if (calR) calR.value = r;
             if (calColor) calColor.value = currentColor;
+            if (calStroke) calStroke.value = currentStroke;
             if (calOutput) {
                 calOutput.textContent = formatCircleSnippet(nodeEl);
             }
@@ -1452,7 +1509,7 @@
                 calColor.addEventListener('input', function() {
                     if (!activeNode || !activeNode.id) return;
                     savedColors[activeNode.id] = this.value;
-                    saveColors(savedColors);
+                    saveJsonMap(COLOR_STORAGE_KEY, savedColors);
                     applyNodeColor(activeNode, this.value);
                     if (calOutput) {
                         calOutput.textContent = formatCircleSnippet(activeNode);
@@ -1465,7 +1522,7 @@
                 calColorBlue.addEventListener('click', function() {
                     if (!activeNode || !activeNode.id) return;
                     savedColors[activeNode.id] = DEFAULT_BLUE_COLOR;
-                    saveColors(savedColors);
+                    saveJsonMap(COLOR_STORAGE_KEY, savedColors);
                     applyNodeColor(activeNode, DEFAULT_BLUE_COLOR);
                     if (calColor) calColor.value = DEFAULT_BLUE_COLOR;
                     if (calOutput) {
@@ -1479,13 +1536,32 @@
                 calColorReset.addEventListener('click', function() {
                     if (!activeNode || !activeNode.id) return;
                     delete savedColors[activeNode.id];
-                    saveColors(savedColors);
+                    delete savedStrokes[activeNode.id];
+                    saveJsonMap(COLOR_STORAGE_KEY, savedColors);
+                    saveJsonMap(STROKE_STORAGE_KEY, savedStrokes);
                     applyNodeColor(activeNode, null);
+                    applyNodeStroke(activeNode, null);
                     if (calColor) calColor.value = getDefaultColorForNode(activeNode);
+                    if (calStroke) calStroke.value = getConfiguredStrokeForNode(activeNode);
                     if (calOutput) {
                         calOutput.textContent = formatCircleSnippet(activeNode);
                     }
-                    if (calStatus) calStatus.textContent = 'Color restablecido';
+                    if (calStatus) calStatus.textContent = 'Restablecido';
+                });
+            }
+
+            if (calStroke) {
+                calStroke.addEventListener('input', function() {
+                    if (!activeNode || !activeNode.id) return;
+                    const parsed = Math.max(1, Math.min(15, parseInt(this.value, 10) || DEFAULT_STROKE_WIDTH));
+                    this.value = parsed;
+                    savedStrokes[activeNode.id] = parsed;
+                    saveJsonMap(STROKE_STORAGE_KEY, savedStrokes);
+                    applyNodeStroke(activeNode, parsed);
+                    if (calOutput) {
+                        calOutput.textContent = formatCircleSnippet(activeNode);
+                    }
+                    if (calStatus) calStatus.textContent = 'Grosor guardado';
                 });
             }
 
