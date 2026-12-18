@@ -976,34 +976,40 @@
         }
 
         if (nodesLayer) {
-            nodesLayer.innerHTML = '';
-            (currentPlanet.nodes || []).forEach((n, index) => {
-                const nodeId = n.id || `nodo-${index + 1}`;
-                planetNodesById[nodeId] = Object.assign({}, n, { id: nodeId });
-                const content = getNodeContent(nodeId, n);
+    nodesLayer.innerHTML = '';
+    (currentPlanet.nodes || []).forEach((n, index) => {
+        const nodeId = n.id || `nodo-${index + 1}`;
+        planetNodesById[nodeId] = Object.assign({}, n, { id: nodeId });
+        const content = getNodeContent(nodeId, n);
 
-                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-                g.id = nodeId;
-                g.setAttribute('class', `node-ring ${n.ringClass || 'node-combat'}`);
-                g.setAttribute('data-title', n.title || '');
-                g.setAttribute('data-type', n.type || '');
-                g.setAttribute('data-req', content.req);
-                g.setAttribute('data-squad', content.squad);
-                (content.notes || []).forEach((note, idx) => {
-                    if (note && note.trim()) {
-                        g.setAttribute(`data-n${idx + 1}`, note.trim());
-                    }
-                });
-                g.setAttribute('data-images', n.images || '');
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.id = nodeId;
+        g.setAttribute('class', `node-ring ${n.ringClass || 'node-combat'}`);
+        g.setAttribute('data-title', n.title || '');
+        g.setAttribute('data-type', n.type || '');
+        g.setAttribute('data-req', content.req);
+        g.setAttribute('data-squad', content.squad);
+        (content.notes || []).forEach((note, idx) => {
+            if (note && note.trim()) {
+                g.setAttribute(`data-n${idx + 1}`, note.trim());
+            }
+        });
+        g.setAttribute('data-images', n.images || '');
 
-                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-                circle.setAttribute('cx', n.cx != null ? n.cx : 260);
-                circle.setAttribute('cy', n.cy != null ? n.cy : 190);
-                circle.setAttribute('r', n.r != null ? n.r : 24);
-                g.appendChild(circle);
-                nodesLayer.appendChild(g);
-            });
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', n.cx != null ? n.cx : 260);
+        circle.setAttribute('cy', n.cy != null ? n.cy : 190);
+        circle.setAttribute('r', n.r != null ? n.r : 24);
+
+        if (n.color) {
+            circle.style.stroke = n.color;
+            circle.style.fill = hexToRgba(n.color, 0.22) || n.color;
         }
+
+        g.appendChild(circle);
+        nodesLayer.appendChild(g);
+    });
+}
 
         function loadSavedColors() {
             try {
