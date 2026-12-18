@@ -81,7 +81,7 @@
         .node-ring:hover circle,
         .node-ring.selected circle {
             stroke-width: 5px;
-            stroke: #fff;
+            stroke: #fff !important;
         }
 
         .node-combat circle {
@@ -925,6 +925,26 @@
         const planetLabel = currentPlanet.label || matchedKey;
         const planetNodesById = {};
 
+        function hexToRgba(hex, alpha) {
+            const clean = (hex || '').replace('#', '');
+            if (clean.length !== 6) return '';
+            const r = parseInt(clean.slice(0, 2), 16);
+            const g = parseInt(clean.slice(2, 4), 16);
+            const b = parseInt(clean.slice(4, 6), 16);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        function applyColorToCircle(circle, hex) {
+            if (!circle) return;
+            if (hex) {
+                circle.style.stroke = hex;
+                circle.style.fill = hexToRgba(hex, 0.22) || hex;
+            } else {
+                circle.style.stroke = '';
+                circle.style.fill = '';
+            }
+        }
+
         function getNodeContent(nodeId, fallbackNode) {
             const extMap = EXTERNAL_TEXTS_DATA[textPlanetKey] || {};
             const ext = extMap[nodeId] || {};
@@ -976,40 +996,39 @@
         }
 
         if (nodesLayer) {
-    nodesLayer.innerHTML = '';
-    (currentPlanet.nodes || []).forEach((n, index) => {
-        const nodeId = n.id || `nodo-${index + 1}`;
-        planetNodesById[nodeId] = Object.assign({}, n, { id: nodeId });
-        const content = getNodeContent(nodeId, n);
+            nodesLayer.innerHTML = '';
+            (currentPlanet.nodes || []).forEach((n, index) => {
+                const nodeId = n.id || `nodo-${index + 1}`;
+                planetNodesById[nodeId] = Object.assign({}, n, { id: nodeId });
+                const content = getNodeContent(nodeId, n);
 
-        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        g.id = nodeId;
-        g.setAttribute('class', `node-ring ${n.ringClass || 'node-combat'}`);
-        g.setAttribute('data-title', n.title || '');
-        g.setAttribute('data-type', n.type || '');
-        g.setAttribute('data-req', content.req);
-        g.setAttribute('data-squad', content.squad);
-        (content.notes || []).forEach((note, idx) => {
-            if (note && note.trim()) {
-                g.setAttribute(`data-n${idx + 1}`, note.trim());
-            }
-        });
-        g.setAttribute('data-images', n.images || '');
+                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                g.id = nodeId;
+                g.setAttribute('class', `node-ring ${n.ringClass || 'node-combat'}`);
+                g.setAttribute('data-title', n.title || '');
+                g.setAttribute('data-type', n.type || '');
+                g.setAttribute('data-req', content.req);
+                g.setAttribute('data-squad', content.squad);
+                (content.notes || []).forEach((note, idx) => {
+                    if (note && note.trim()) {
+                        g.setAttribute(`data-n${idx + 1}`, note.trim());
+                    }
+                });
+                g.setAttribute('data-images', n.images || '');
 
-        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        circle.setAttribute('cx', n.cx != null ? n.cx : 260);
-        circle.setAttribute('cy', n.cy != null ? n.cy : 190);
-        circle.setAttribute('r', n.r != null ? n.r : 24);
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', n.cx != null ? n.cx : 260);
+                circle.setAttribute('cy', n.cy != null ? n.cy : 190);
+                circle.setAttribute('r', n.r != null ? n.r : 24);
 
-        if (n.color) {
-            circle.style.stroke = n.color;
-            circle.style.fill = hexToRgba(n.color, 0.22) || n.color;
+                if (n.color) {
+                    applyColorToCircle(circle, n.color);
+                }
+
+                g.appendChild(circle);
+                nodesLayer.appendChild(g);
+            });
         }
-
-        g.appendChild(circle);
-        nodesLayer.appendChild(g);
-    });
-}
 
         function loadSavedColors() {
             try {
@@ -1089,17 +1108,14 @@
             }
         }
 
-        function hexToRgba(hex, alpha) {
-            const clean = (hex || '').replace('#', '');
-            if (clean.length !== 6) return '';
-            const r = parseInt(clean.slice(0, 2), 16);
-            const g = parseInt(clean.slice(2, 4), 16);
-            const b = parseInt(clean.slice(4, 6), 16);
-            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        function getConfiguredColorForNode(nodeEl) {
+            const nodeId = nodeEl && nodeEl.id;
+            const dataNode = nodeId ? planetNodesById[nodeId] : null;
+            return (dataNode && dataNode.color) || '';
         }
 
-        function getDefaultColorForNode() {
-            return DEFAULT_BLUE_COLOR;
+        function getDefaultColorForNode(nodeEl) {
+            return getConfiguredColorForNode(nodeEl) || DEFAULT_BLUE_COLOR;
         }
 
         function applyNodeColor(nodeEl, hex) {
@@ -1108,11 +1124,10 @@
             if (!circle) return;
 
             if (hex) {
-                circle.style.stroke = hex;
-                circle.style.fill = hexToRgba(hex, 0.22) || hex;
+                applyColorToCircle(circle, hex);
             } else {
-                circle.style.stroke = '';
-                circle.style.fill = '';
+                const configured = getConfiguredColorForNode(nodeEl);
+                applyColorToCircle(circle, configured || null);
             }
         }
 
@@ -1127,8 +1142,8 @@
             const cx = circle ? Math.round(parseFloat(circle.getAttribute('cx')) || 0) : 0;
             const cy = circle ? Math.round(parseFloat(circle.getAttribute('cy')) || 0) : 0;
             const r = circle ? Math.round(parseFloat(circle.getAttribute('r')) || 24) : 24;
-            const customColor = nodeEl && nodeEl.id ? savedColors[nodeEl.id] : '';
-            const colorAttr = customColor ? ` data-color="${customColor}"` : '';
+            const activeColor = (nodeEl && nodeEl.id && savedColors[nodeEl.id]) || getConfiguredColorForNode(nodeEl) || '';
+            const colorAttr = activeColor ? ` data-color="${activeColor}"` : '';
             return `<circle cx="${cx}" cy="${cy}" r="${r}"${colorAttr} />`;
         }
 
