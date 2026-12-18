@@ -84,11 +84,68 @@ const PLANET_NODES_DATA = {
         "image": "./Planetas/Corellia.webp",
         "viewBox": "0 0 1000 628",
         "nodes": [
-            { "id": "nodo-1", "ringClass": "node-combat", "title": "Nodo 1 (Corellia)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 260, "cy": 190, "r": 24 },
-            { "id": "nodo-2", "ringClass": "node-combat", "title": "Nodo 2 (Corellia)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 460, "cy": 190, "r": 24 },
-            { "id": "nodo-3", "ringClass": "node-combat", "title": "Nodo 3 (Corellia)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 340, "cy": 360, "r": 24 },
-            { "id": "nodo-4", "ringClass": "node-combat", "title": "Nodo 4 (Corellia)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 520, "cy": 360, "r": 24 },
-            { "id": "nodo-5", "ringClass": "node-combat", "title": "Nodo 5 (Corellia)", "type": "Combate", "req": "Por definir", "notes": [], "images": "", "cx": 220, "cy": 280, "r": 24 }
+            {
+                "id": "nodo-1",
+                "ringClass": "node-combat",
+                "title": "Nodo 1 (Corellia)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 403,
+                "cy": 225,
+                "r": 24
+            },
+            {
+                "id": "nodo-2",
+                "ringClass": "node-combat",
+                "title": "Nodo 2 (Corellia)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 464,
+                "cy": 103,
+                "r": 24
+            },
+            {
+                "id": "nodo-3",
+                "ringClass": "node-combat",
+                "title": "Nodo 3 (Corellia)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "cx": 525,
+                "cy": 211,
+                "r": 24
+            },
+            {
+                "id": "nodo-4",
+                "ringClass": "node-combat",
+                "title": "Nodo 4 (Corellia)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "color": "#55aaff",
+                "cx": 555,
+                "cy": 404,
+                "r": 24
+            },
+            {
+                "id": "nodo-5",
+                "ringClass": "node-combat",
+                "title": "Nodo 5 (Corellia)",
+                "type": "Combate",
+                "req": "Por definir",
+                "notes": [],
+                "images": "",
+                "color": "#00ff00",
+                "cx": 312,
+                "cy": 397,
+                "r": 24
+            }
         ]
     },
     "Coruscant": {

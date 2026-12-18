@@ -38,6 +38,10 @@
             border-left: 1px solid #333;
             z-index: 10;
             overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 18px;
         }
 
         #planet-map-container {
@@ -63,9 +67,14 @@
             margin: 0 auto;
         }
 
+        .node-ring {
+            cursor: pointer;
+        }
+
         .node-ring circle {
             stroke-width: 3px;
             cursor: pointer;
+            pointer-events: all;
             transition: stroke-width 0.2s ease, stroke 0.2s ease, fill 0.2s ease;
         }
 
@@ -153,60 +162,87 @@
             }
         }
 
-        #calibrator-box {
+        /* Editor Táctico flotante en el lugar que ocupaba Anillo ROTE */
+        #content-editor-box {
             position: absolute;
             bottom: 16px;
-            right: 16px;
+            right: 380px;
             z-index: 30;
-            width: 315px;
-            background: rgba(12, 14, 20, 0.95);
+            width: 320px;
+            background: rgba(12, 14, 20, 0.96);
+            border: 1px solid #38bdf8;
+            border-radius: 6px;
+            padding: 12px;
+            font-size: 12px;
+            color: #fff;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8);
+            display: none;
+        }
+
+        /* Anillo ROTE dentro del recuadro derecho (#side-panel) */
+        #calibrator-box {
+            width: 100%;
+            background: rgba(12, 14, 20, 0.96);
             border: 1px solid #ffd700;
             border-radius: 6px;
             padding: 12px;
             font-size: 12px;
             color: #fff;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8);
             display: none;
+        }
+
+        #calibrator-box.minimized,
+        #content-editor-box.minimized {
+            width: auto;
+            min-width: 205px;
+            padding: 8px 12px;
         }
 
         #calibrator-box.minimized {
-            width: auto;
-            min-width: 220px;
-            padding: 9px 12px;
+            width: 100%;
         }
 
-        #calibrator-box.minimized .cal-body {
+        #calibrator-box.minimized .cal-body,
+        #content-editor-box.minimized .editor-body {
             display: none;
         }
 
-        #calibrator-box.minimized .cal-header {
+        #calibrator-box.minimized .cal-header,
+        #content-editor-box.minimized .editor-header {
             margin-bottom: 0;
-            gap: 12px;
+            gap: 10px;
         }
 
-        .cal-header {
+        .cal-header,
+        .editor-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 8px;
             font-weight: bold;
-            color: #ffd700;
             margin-bottom: 8px;
             font-size: 12px;
             text-transform: uppercase;
             letter-spacing: 0.6px;
         }
 
-        .cal-header-actions {
+        .cal-header {
+            color: #ffd700;
+        }
+
+        .editor-header {
+            color: #38bdf8;
+        }
+
+        .panel-header-actions {
             display: flex;
             align-items: center;
             gap: 8px;
         }
 
-        .cal-min-btn {
+        .panel-min-btn {
             background: #23293a;
-            color: #ffd700;
-            border: 1px solid #ffd700;
             border-radius: 4px;
             padding: 3px 8px;
             font-size: 11px;
@@ -217,12 +253,28 @@
             line-height: 1.2;
         }
 
+        .cal-min-btn {
+            color: #ffd700;
+            border: 1px solid #ffd700;
+        }
+
         .cal-min-btn:hover {
             background: #ffd700;
             color: #000;
         }
 
-        .cal-row {
+        .editor-min-btn {
+            color: #38bdf8;
+            border: 1px solid #38bdf8;
+        }
+
+        .editor-min-btn:hover {
+            background: #38bdf8;
+            color: #000;
+        }
+
+        .cal-row,
+        .editor-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -235,8 +287,45 @@
             min-width: 58px;
         }
 
+        .editor-field {
+            margin-bottom: 8px;
+        }
+
+        .editor-field label {
+            display: block;
+            color: #cbd5e1;
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .editor-field input[type="text"],
+        .editor-field textarea {
+            width: 100%;
+            background: #161b26;
+            color: #f8fafc;
+            border: 1px solid #3b465c;
+            border-radius: 4px;
+            padding: 6px 8px;
+            font-family: inherit;
+            font-size: 12px;
+        }
+
+        .editor-field textarea {
+            resize: vertical;
+            min-height: 54px;
+            line-height: 1.35;
+        }
+
+        .editor-field input[type="text"]:focus,
+        .editor-field textarea:focus {
+            outline: none;
+            border-color: #38bdf8;
+        }
+
         .cal-row select,
-        .cal-row input[type="number"] {
+        .cal-row input[type="number"],
+        .editor-row select {
             background: #1b1f2b;
             color: #fff;
             border: 1px solid #444;
@@ -245,7 +334,8 @@
             font-size: 12px;
         }
 
-        .cal-row select {
+        .cal-row select,
+        .editor-row select {
             flex: 1;
         }
 
@@ -309,11 +399,19 @@
             border-color: #ffd700;
         }
 
-        .cal-actions {
+        .cal-actions,
+        .editor-actions {
             display: grid;
-            grid-template-columns: 1fr 1fr auto;
             gap: 6px;
             margin-top: 4px;
+        }
+
+        .cal-actions {
+            grid-template-columns: 1fr 1fr auto;
+        }
+
+        .editor-actions {
+            grid-template-columns: 1fr 1fr;
         }
 
         .cal-btn-copy {
@@ -363,6 +461,37 @@
             color: #fecaca;
         }
 
+        .editor-btn-save {
+            background: #38bdf8;
+            color: #020617;
+            border: none;
+            font-weight: bold;
+            padding: 6px 8px;
+            font-size: 11px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .editor-btn-save:hover {
+            background: #7dd3fc;
+        }
+
+        .editor-btn-export {
+            background: #1e293b;
+            color: #e2e8f0;
+            border: 1px solid #475569;
+            font-weight: bold;
+            padding: 6px 8px;
+            font-size: 11px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .editor-btn-export:hover {
+            border-color: #38bdf8;
+            color: #fff;
+        }
+
         .cal-output {
             margin-top: 8px;
             background: #080a0f;
@@ -395,7 +524,7 @@
 
         #export-modal {
             width: 100%;
-            max-width: 580px;
+            max-width: 640px;
             background: #0e121a;
             border: 1px solid #38bdf8;
             border-radius: 8px;
@@ -425,7 +554,7 @@
 
         #export-textarea {
             width: 100%;
-            height: 190px;
+            height: 220px;
             background: #06080c;
             color: #7dd3fc;
             border: 1px solid #334155;
@@ -468,56 +597,6 @@
             background: #7dd3fc;
         }
 
-        .p-name {
-            font-size: 24px;
-            font-weight: bold;
-            margin-bottom: 5px;
-            color: #fff;
-        }
-
-        .p-zone {
-            font-size: 14px;
-            color: #aaa;
-            margin-bottom: 20px;
-            border-bottom: 1px solid #333;
-            padding-bottom: 10px;
-        }
-
-        .p-label {
-            font-size: 16px;
-            font-weight: bold;
-            color: #ffd700;
-            margin-bottom: 5px;
-        }
-
-        .p-data {
-            font-size: 15px;
-            margin-bottom: 20px;
-            line-height: 1.5;
-            color: #eee;
-        }
-
-        .p-notes-title {
-            font-size: 13px;
-            font-weight: bold;
-            color: #6cbcff;
-            text-transform: uppercase;
-            margin-bottom: 10px;
-            letter-spacing: 1px;
-        }
-
-        .p-notes-list {
-            font-size: 13px;
-            color: #ccc;
-            padding-left: 18px;
-            margin: 0 0 18px 0;
-            list-style-type: disc;
-        }
-
-        .p-notes-list li {
-            margin-bottom: 8px;
-        }
-
         .n-planet {
             font-size: 12px;
             text-transform: uppercase;
@@ -553,6 +632,29 @@
             margin-bottom: 18px;
             line-height: 1.5;
             color: #eee;
+            white-space: pre-line;
+        }
+
+        .n-squad-title {
+            font-size: 12px;
+            font-weight: bold;
+            color: #d946ef;
+            text-shadow: 0 0 8px rgba(217, 70, 239, 0.55);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .n-squad-box {
+            font-size: 13px;
+            color: #f5d0fe;
+            background: rgba(88, 28, 135, 0.22);
+            border-left: 2px solid #d946ef;
+            padding: 8px 10px;
+            border-radius: 0 4px 4px 0;
+            margin-bottom: 18px;
+            line-height: 1.45;
+            white-space: pre-line;
         }
 
         .n-notes-title {
@@ -626,15 +728,11 @@
                 max-height: none;
             }
 
-            #calibrator-box {
+            #content-editor-box,
+            #content-editor-box.minimized {
                 position: static;
                 width: 100%;
-                margin: 44px 0 0 0;
-            }
-
-            #calibrator-box.minimized {
-                width: 100%;
-                margin: 44px 0 0 0;
+                margin: 12px 0 0 0;
             }
         }
     </style>
@@ -648,58 +746,93 @@
             <span>CARTA ESTELAR</span>
         </a>
 
-        <div id="calibrator-box">
-            <div class="cal-header">
-                <span>Anillo ROTE</span>
-                <div class="cal-header-actions">
-                    <span id="cal-status" style="color:#9ae6b4; font-weight:normal;">Listo</span>
-                    <button id="cal-minimize-btn" type="button" class="cal-min-btn" title="Minimizar o expandir Anillo ROTE">Minimizar</button>
+        <div id="content-editor-box" class="minimized">
+            <div class="editor-header">
+                <span>Editor Táctico</span>
+                <div class="panel-header-actions">
+                    <span id="editor-status" style="color:#9ae6b4; font-weight:normal;">Listo</span>
+                    <button id="editor-minimize-btn" type="button" class="panel-min-btn editor-min-btn" title="Abrir Editor Táctico">Abrir</button>
                 </div>
             </div>
 
-            <div class="cal-body">
-                <div class="cal-row">
-                    <label for="cal-node-select">Nodo:</label>
-                    <select id="cal-node-select"></select>
+            <div class="editor-body">
+                <div class="editor-row">
+                    <label for="editor-node-select" style="color:#ccc; min-width:58px;">Nodo:</label>
+                    <select id="editor-node-select"></select>
                 </div>
 
-                <button id="cal-place-toggle" type="button" class="cal-toggle-btn">
-                    Colocar al clic: DESACTIVADO
-                </button>
-
-                <div class="cal-row">
-                    <label>cx / cy / r:</label>
-                    <input id="cal-cx" type="number" step="1" title="Coordenada X">
-                    <input id="cal-cy" type="number" step="1" title="Coordenada Y">
-                    <input id="cal-r" type="number" step="1" min="5" max="120" title="Radio">
+                <div class="editor-field">
+                    <label for="editor-req">Requisitos</label>
+                    <input id="editor-req" type="text" placeholder="Ej. Lado Oscuro · Reliquia 7+">
                 </div>
 
-                <div class="cal-row">
-                    <label for="cal-color">Color:</label>
-                    <input id="cal-color" type="color" title="Color del anillo">
-                    <button id="cal-color-blue" type="button" class="cal-btn" style="padding:4px 8px; border-color:#55aaff; color:#7dd3fc;">Azul</button>
-                    <button id="cal-color-reset" type="button" class="cal-btn" style="padding:4px 8px;">Reset</button>
+                <div class="editor-field">
+                    <label for="editor-squad">Escuadrón</label>
+                    <textarea id="editor-squad" placeholder="Ej. Rey (R8), Ben Solo, JTR... (una línea por opción)"></textarea>
                 </div>
 
-                <div class="cal-nudge-grid">
-                    <button type="button" class="cal-btn" data-dx="-2" data-dy="0">← -2</button>
-                    <button type="button" class="cal-btn" data-dx="2" data-dy="0">+2 →</button>
-                    <button type="button" class="cal-btn" data-dx="0" data-dy="-2">↑ -2</button>
-                    <button type="button" class="cal-btn" data-dx="0" data-dy="2">↓ +2</button>
+                <div class="editor-field">
+                    <label for="editor-notes">Instrucciones tácticas (una por línea)</label>
+                    <textarea id="editor-notes" placeholder="Ej. Matar primero al tanque&#10;Guardar aturdimiento para fase 2"></textarea>
                 </div>
 
-                <div class="cal-actions">
-                    <button id="cal-copy-btn" type="button" class="cal-btn-copy">Copiar nodo</button>
-                    <button id="cal-copy-all-btn" type="button" class="cal-btn-copy-all">Guardar todo</button>
-                    <button id="cal-finish-btn" type="button" class="cal-btn-finish" title="Ocultar herramienta de ajuste">Terminar</button>
+                <div class="editor-actions">
+                    <button id="editor-save-btn" type="button" class="editor-btn-save">Guardar nodo</button>
+                    <button id="editor-export-btn" type="button" class="editor-btn-export">Exportar textos</button>
                 </div>
-                <div id="cal-output" class="cal-output"></div>
             </div>
         </div>
 
         <div id="side-panel">
-            <div id="info-content" style="color:#666; font-style:italic;">
-                Selecciona un nodo de batalla...
+            <div id="info-content"></div>
+
+            <div id="calibrator-box" class="minimized">
+                <div class="cal-header">
+                    <span>Anillo ROTE</span>
+                    <div class="panel-header-actions">
+                        <span id="cal-status" style="color:#9ae6b4; font-weight:normal;">Listo</span>
+                        <button id="cal-minimize-btn" type="button" class="panel-min-btn cal-min-btn" title="Abrir Anillo ROTE">Abrir</button>
+                    </div>
+                </div>
+
+                <div class="cal-body">
+                    <div class="cal-row">
+                        <label for="cal-node-select">Nodo:</label>
+                        <select id="cal-node-select"></select>
+                    </div>
+
+                    <button id="cal-place-toggle" type="button" class="cal-toggle-btn">
+                        Colocar al clic: DESACTIVADO
+                    </button>
+
+                    <div class="cal-row">
+                        <label>cx / cy / r:</label>
+                        <input id="cal-cx" type="number" step="1" title="Coordenada X">
+                        <input id="cal-cy" type="number" step="1" title="Coordenada Y">
+                        <input id="cal-r" type="number" step="1" min="5" max="120" title="Radio">
+                    </div>
+
+                    <div class="cal-row">
+                        <label for="cal-color">Color:</label>
+                        <input id="cal-color" type="color" title="Color del anillo">
+                        <button id="cal-color-blue" type="button" class="cal-btn" style="padding:4px 8px; border-color:#55aaff; color:#7dd3fc;">Azul</button>
+                        <button id="cal-color-reset" type="button" class="cal-btn" style="padding:4px 8px;">Reset</button>
+                    </div>
+
+                    <div class="cal-nudge-grid">
+                        <button type="button" class="cal-btn" data-dx="-2" data-dy="0">← -2</button>
+                        <button type="button" class="cal-btn" data-dx="2" data-dy="0">+2 →</button>
+                        <button type="button" class="cal-btn" data-dx="0" data-dy="-2">↑ -2</button>
+                        <button type="button" class="cal-btn" data-dx="0" data-dy="2">↓ +2</button>
+                    </div>
+
+                    <div class="cal-actions">
+                        <button id="cal-copy-btn" type="button" class="cal-btn-copy">Copiar nodo</button>
+                        <button id="cal-copy-all-btn" type="button" class="cal-btn-copy-all">Guardar todo</button>
+                        <button id="cal-finish-btn" type="button" class="cal-btn-finish" title="Ocultar herramienta de ajuste">Terminar</button>
+                    </div>
+                    <div id="cal-output" class="cal-output"></div>
+                </div>
             </div>
         </div>
 
@@ -714,11 +847,11 @@
     <div id="export-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
         <div id="export-modal">
             <div class="modal-header">
-                <div id="export-modal-title" class="modal-title">Coordenadas listas para pegar</div>
+                <div id="export-modal-title" class="modal-title">Datos listos para pegar</div>
                 <span id="modal-copy-feedback" style="font-size:12px; color:#9ae6b4;"></span>
             </div>
             <div class="modal-desc">
-                Copia este bloque y pégalo aquí en el chat para que actualice todos los nodos del código a la vez:
+                Copia este bloque y pégalo en <strong>textos-nodos.js</strong> para actualizar los textos del planeta:
             </div>
             <textarea id="export-textarea" readonly></textarea>
             <div class="modal-footer">
@@ -728,7 +861,7 @@
         </div>
     </div>
 
-    <script src="./datos-planetas.js"></script>
+    <script src="./textos-nodos.js"></script>
     <script src="./datos-nodos.js"></script>
     <script>
     const FALLBACK_PLANET_DATA = {
@@ -743,6 +876,7 @@
                     title: 'Misión de Combate (Oeste)',
                     type: 'Combate Terrestre · Lado Luminoso',
                     req: 'Personajes Lado Luminoso · Reliquia 6+',
+                    squad: '',
                     notes: [
                         'Priorizar equipos con buen control de masas.',
                         'Evitar dejar enemigos con ventaja acumulada en fase 2.'
@@ -760,8 +894,13 @@
         ? PLANET_NODES_DATA
         : FALLBACK_PLANET_DATA;
 
+    const EXTERNAL_TEXTS_DATA = (typeof PLANET_TEXTS_DATA !== 'undefined')
+        ? PLANET_TEXTS_DATA
+        : {};
+
     document.addEventListener('DOMContentLoaded', function() {
         const CALIBRATE_MODE = true;
+        const EDITOR_MODE = true;
         const DEFAULT_BLUE_COLOR = '#55aaff';
 
         const params = new URLSearchParams(window.location.search);
@@ -772,28 +911,78 @@
         ) || availableKeys[0] || 'Bracca';
         const currentPlanet = PLANET_DATA[matchedKey] || FALLBACK_PLANET_DATA.Bracca;
 
-        const galaxyDataMap = (typeof GALAXY_PLANETS_DATA !== 'undefined' && GALAXY_PLANETS_DATA) || {};
-        const matchedGalaxyKey = Object.keys(galaxyDataMap).find(k => {
-            const keyLower = k.toLowerCase();
-            const reqLower = requestedPlanet.toLowerCase();
-            const matchLower = matchedKey.toLowerCase();
-            const pageVal = ((galaxyDataMap[k] && galaxyDataMap[k].page) || '').toLowerCase();
-            return keyLower === reqLower
-                || keyLower === matchLower
-                || (reqLower && keyLower.startsWith(reqLower + ' '))
-                || (reqLower && pageVal.includes(`planeta=${reqLower}`));
-        });
-        const indexPlanetData = (matchedGalaxyKey && galaxyDataMap[matchedGalaxyKey]) || {};
-        const displayPlanetName = matchedGalaxyKey || matchedKey;
+        const textPlanetKey = Object.keys(EXTERNAL_TEXTS_DATA).find(
+            k => k.toLowerCase() === matchedKey.toLowerCase()
+        ) || matchedKey;
+        const externalPlanetTexts = EXTERNAL_TEXTS_DATA[textPlanetKey] || {};
 
-        document.title = `${displayPlanetName} - Mapa Táctico ROTE`;
+        document.title = `${matchedKey} - Mapa Táctico ROTE`;
+
+        const planetSlug = matchedKey.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+        const CONTENT_STORAGE_KEY = `rote_node_content_${planetSlug}_v1`;
+        const COLOR_STORAGE_KEY = `rote_node_colors_${planetSlug}_v1`;
+
+        function loadSavedContent() {
+            try {
+                return JSON.parse(localStorage.getItem(CONTENT_STORAGE_KEY)) || {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveContentMap(map) {
+            try {
+                localStorage.setItem(CONTENT_STORAGE_KEY, JSON.stringify(map));
+            } catch (e) {
+                // Ignorar si no está disponible
+            }
+        }
+
+        const savedContent = loadSavedContent();
+
+        function getNodeContent(nodeId, fallbackNode) {
+            const ov = savedContent[nodeId] || {};
+            const ext = externalPlanetTexts[nodeId] || {};
+            const baseNotes = Array.isArray(ext.notes)
+                ? ext.notes
+                : (Array.isArray(fallbackNode && fallbackNode.notes) ? fallbackNode.notes : []);
+
+            const baseReq = ext.req !== undefined
+                ? ext.req
+                : ((fallbackNode && fallbackNode.req) || 'Por definir');
+
+            const baseSquad = ext.squad !== undefined
+                ? ext.squad
+                : ((fallbackNode && fallbackNode.squad) || '');
+
+            return {
+                req: ov.req !== undefined ? ov.req : baseReq,
+                squad: ov.squad !== undefined ? ov.squad : baseSquad,
+                notes: Array.isArray(ov.notes) ? ov.notes : baseNotes
+            };
+        }
+
+        function applyContentToElement(el, content) {
+            if (!el) return;
+            el.setAttribute('data-req', content.req);
+            el.setAttribute('data-squad', content.squad);
+            for (let i = 1; i <= 10; i++) {
+                el.removeAttribute(`data-n${i}`);
+            }
+            (content.notes || []).forEach((note, idx) => {
+                if (note && note.trim()) {
+                    el.setAttribute(`data-n${idx + 1}`, note.trim());
+                }
+            });
+        }
 
         const sidePanel = document.getElementById('info-content');
         const svg = document.getElementById('planet-svg');
         const planetImage = document.getElementById('planet-image');
         const nodesLayer = document.getElementById('nodes-layer');
         const mapContainer = document.getElementById('planet-map-container');
-        const planetLabel = currentPlanet.label || displayPlanetName;
+        const planetLabel = currentPlanet.label || matchedKey;
+        const planetNodesById = {};
 
         if (mapContainer) mapContainer.setAttribute('data-planet-label', planetLabel);
         if (svg && currentPlanet.viewBox) svg.setAttribute('viewBox', currentPlanet.viewBox);
@@ -809,15 +998,23 @@
         }
 
         if (nodesLayer) {
-            nodesLayer.innerHTML = (currentPlanet.nodes || []).map((n, index) => {
+            nodesLayer.innerHTML = '';
+            (currentPlanet.nodes || []).forEach((n, index) => {
+                const nodeId = n.id || `nodo-${index + 1}`;
+                planetNodesById[nodeId] = Object.assign({}, n, { id: nodeId });
+                const content = getNodeContent(nodeId, n);
+
                 const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-                g.id = n.id || `nodo-${index + 1}`;
-                g.className.baseVal = `node-ring ${n.ringClass || 'node-combat'}`;
+                g.id = nodeId;
+                g.setAttribute('class', `node-ring ${n.ringClass || 'node-combat'}`);
                 g.setAttribute('data-title', n.title || '');
                 g.setAttribute('data-type', n.type || '');
-                g.setAttribute('data-req', n.req || '');
-                (n.notes || []).forEach((note, idx) => {
-                    g.setAttribute(`data-n${idx + 1}`, note);
+                g.setAttribute('data-req', content.req);
+                g.setAttribute('data-squad', content.squad);
+                (content.notes || []).forEach((note, idx) => {
+                    if (note && note.trim()) {
+                        g.setAttribute(`data-n${idx + 1}`, note.trim());
+                    }
                 });
                 g.setAttribute('data-images', n.images || '');
 
@@ -826,83 +1023,8 @@
                 circle.setAttribute('cy', n.cy != null ? n.cy : 190);
                 circle.setAttribute('r', n.r != null ? n.r : 24);
                 g.appendChild(circle);
-                return g.outerHTML;
-            }).join('');
-        }
-
-        function renderIndexPlanetInfo() {
-            if (!sidePanel) return;
-
-            const zone = indexPlanetData.zone || '';
-            const side = indexPlanetData.side || '';
-            const gp = Array.isArray(indexPlanetData.gp) ? indexPlanetData.gp : [];
-            const gp1 = gp[0] || '';
-            const gp2 = gp[1] || '';
-            const gp3 = gp[2] || '';
-            const notes = Array.isArray(indexPlanetData.notes)
-                ? indexPlanetData.notes.filter(Boolean)
-                : [];
-
-            const notesHTML = notes.length
-                ? `<ul class="p-notes-list">${notes.map(note => `<li>${note}</li>`).join('')}</ul>`
-                : `<div style="font-size:13px; color:#555; font-style:italic; margin-bottom:14px;">Sin notas tácticas adicionales.</div>`;
-
-            sidePanel.innerHTML = `
-                <div class="p-name">${displayPlanetName}</div>
-                ${(zone || side) ? `<div class="p-zone">${[zone ? `Sector ${zone}` : '', side].filter(Boolean).join(' · ')}</div>` : ''}
-                ${gp1 ? `
-                    <div class="p-label">Puntos de Guerra (Estrellas)</div>
-                    <div class="p-data">
-                        ★☆☆: ${gp1}<br>
-                        ★★☆: ${gp2}<br>
-                        ★★★: ${gp3}
-                    </div>` : ''}
-                <div class="p-notes-title">Instrucciones Tácticas</div>
-                ${notesHTML}
-            `;
-        }
-
-        renderIndexPlanetInfo();
-
-        const COLOR_STORAGE_KEY = `rote_node_colors_${matchedKey.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_v1`;
-        const nodes = Array.from(document.querySelectorAll('.node-ring'));
-
-        const calBox = document.getElementById('calibrator-box');
-        const calMinimizeBtn = document.getElementById('cal-minimize-btn');
-        const calSelect = document.getElementById('cal-node-select');
-        const calPlaceToggle = document.getElementById('cal-place-toggle');
-        const calCx = document.getElementById('cal-cx');
-        const calCy = document.getElementById('cal-cy');
-        const calR = document.getElementById('cal-r');
-        const calColor = document.getElementById('cal-color');
-        const calColorBlue = document.getElementById('cal-color-blue');
-        const calColorReset = document.getElementById('cal-color-reset');
-        const calOutput = document.getElementById('cal-output');
-        const calCopyBtn = document.getElementById('cal-copy-btn');
-        const calCopyAllBtn = document.getElementById('cal-copy-all-btn');
-        const calFinishBtn = document.getElementById('cal-finish-btn');
-        const calStatus = document.getElementById('cal-status');
-
-        const exportBackdrop = document.getElementById('export-modal-backdrop');
-        const exportTextarea = document.getElementById('export-textarea');
-        const modalCopyBtn = document.getElementById('modal-copy-btn');
-        const modalCloseBtn = document.getElementById('modal-close-btn');
-        const modalCopyFeedback = document.getElementById('modal-copy-feedback');
-
-        let calibratorOpen = CALIBRATE_MODE;
-        let calibratorMinimized = false;
-        let activeNode = nodes[0] || null;
-        let placeOnClickEnabled = false;
-        let skipNextNodeClick = false;
-
-        function setMinimized(minimized) {
-            calibratorMinimized = minimized;
-            if (!calBox) return;
-            calBox.classList.toggle('minimized', calibratorMinimized);
-            if (calMinimizeBtn) {
-                calMinimizeBtn.textContent = calibratorMinimized ? 'Abrir' : 'Minimizar';
-                calMinimizeBtn.title = calibratorMinimized ? 'Abrir Anillo ROTE' : 'Minimizar Anillo ROTE';
-            }
+                nodesLayer.appendChild(g);
+            });
         }
 
         function loadSavedColors() {
@@ -922,6 +1044,66 @@
         }
 
         const savedColors = loadSavedColors();
+        const nodes = Array.from(document.querySelectorAll('.node-ring'));
+
+        const calBox = document.getElementById('calibrator-box');
+        const calMinimizeBtn = document.getElementById('cal-minimize-btn');
+        const calSelect = document.getElementById('cal-node-select');
+        const calPlaceToggle = document.getElementById('cal-place-toggle');
+        const calCx = document.getElementById('cal-cx');
+        const calCy = document.getElementById('cal-cy');
+        const calR = document.getElementById('cal-r');
+        const calColor = document.getElementById('cal-color');
+        const calColorBlue = document.getElementById('cal-color-blue');
+        const calColorReset = document.getElementById('cal-color-reset');
+        const calOutput = document.getElementById('cal-output');
+        const calCopyBtn = document.getElementById('cal-copy-btn');
+        const calCopyAllBtn = document.getElementById('cal-copy-all-btn');
+        const calFinishBtn = document.getElementById('cal-finish-btn');
+        const calStatus = document.getElementById('cal-status');
+
+        const editorBox = document.getElementById('content-editor-box');
+        const editorMinimizeBtn = document.getElementById('editor-minimize-btn');
+        const editorSelect = document.getElementById('editor-node-select');
+        const editorReq = document.getElementById('editor-req');
+        const editorSquad = document.getElementById('editor-squad');
+        const editorNotes = document.getElementById('editor-notes');
+        const editorSaveBtn = document.getElementById('editor-save-btn');
+        const editorExportBtn = document.getElementById('editor-export-btn');
+        const editorStatus = document.getElementById('editor-status');
+
+        const exportBackdrop = document.getElementById('export-modal-backdrop');
+        const exportModalTitle = document.getElementById('export-modal-title');
+        const exportTextarea = document.getElementById('export-textarea');
+        const modalCopyBtn = document.getElementById('modal-copy-btn');
+        const modalCloseBtn = document.getElementById('modal-close-btn');
+        const modalCopyFeedback = document.getElementById('modal-copy-feedback');
+
+        let calibratorOpen = CALIBRATE_MODE;
+        let calibratorMinimized = true;
+        let editorMinimized = true;
+        let activeNode = nodes[0] || null;
+        let placeOnClickEnabled = false;
+
+        function setCalMinimized(minimized) {
+            calibratorMinimized = minimized;
+            if (!calBox) return;
+            calBox.classList.toggle('minimized', calibratorMinimized);
+            if (calMinimizeBtn) {
+                calMinimizeBtn.textContent = calibratorMinimized ? 'Abrir' : 'Minimizar';
+                calMinimizeBtn.title = calibratorMinimized ? 'Abrir Anillo ROTE' : 'Minimizar Anillo ROTE';
+            }
+        }
+
+        function setEditorMinimized(minimized) {
+            editorMinimized = minimized;
+            if (!editorBox) return;
+            editorBox.classList.toggle('minimized', editorMinimized);
+            if (editorMinimizeBtn) {
+                editorMinimizeBtn.textContent = editorMinimized ? 'Abrir' : 'Minimizar';
+                editorMinimizeBtn.title = editorMinimized ? 'Abrir Editor Táctico' : 'Minimizar Editor Táctico';
+            }
+        }
 
         function hexToRgba(hex, alpha) {
             const clean = (hex || '').replace('#', '');
@@ -971,39 +1153,27 @@
             if (el) el.classList.add('selected');
         }
 
-        function hasNodeInformedData(el) {
-            if (!el) return false;
-            const title = (el.getAttribute('data-title') || '').trim();
-            const type = (el.getAttribute('data-type') || '').trim();
-            const req = (el.getAttribute('data-req') || '').trim();
-            const notes = [
-                el.getAttribute('data-n1'),
-                el.getAttribute('data-n2'),
-                el.getAttribute('data-n3')
-            ].map(n => (n || '').trim()).filter(Boolean);
-            const images = (el.getAttribute('data-images') || '').trim();
-            return Boolean(title || type || req || notes.length || images);
-        }
-
         function renderNodeInfo(el) {
-            if (!el || !hasNodeInformedData(el)) {
-                highlightNode(null);
-                renderIndexPlanetInfo();
-                return;
-            }
-
+            if (!el || !sidePanel) return;
             const title = el.getAttribute('data-title');
             const type = el.getAttribute('data-type');
             const req = el.getAttribute('data-req');
-            const n1 = el.getAttribute('data-n1');
-            const n2 = el.getAttribute('data-n2');
-            const n3 = el.getAttribute('data-n3');
+            const squad = (el.getAttribute('data-squad') || '').trim();
             const imagesAttr = el.getAttribute('data-images') || '';
 
-            const notes = [n1, n2, n3].filter(Boolean);
+            const notes = [];
+            for (let i = 1; i <= 10; i++) {
+                const val = el.getAttribute(`data-n${i}`);
+                if (val) notes.push(val);
+            }
+
             const notesHTML = notes.length
                 ? `<ul class="n-notes-list">${notes.map(note => `<li>${note}</li>`).join('')}</ul>`
-                : `<div style="font-size:13px; color:#555; font-style:italic; margin-bottom:14px;">Sin instrucciones adicionales.</div>`;
+                : `<div style="font-size:13px; color:#555; font-style:italic; margin-bottom:16px;">Sin instrucciones adicionales.</div>`;
+
+            const squadHTML = squad
+                ? `<div class="n-squad-title">Escuadrón</div><div class="n-squad-box">${squad}</div>`
+                : `<div class="n-squad-title">Escuadrón</div><div style="font-size:13px; color:#555; font-style:italic; margin-bottom:16px;">Por definir</div>`;
 
             const images = imagesAttr
                 .split(',')
@@ -1021,11 +1191,11 @@
                 <div class="n-planet">${planetLabel}</div>
                 <div class="n-title">${title}</div>
                 ${type ? `<div class="n-type">${type}</div>` : ''}
-                ${req ? `
-                    <div class="n-label">Requisitos</div>
-                    <div class="n-data">${req}</div>` : ''}
+                <div class="n-label">Requisitos</div>
+                <div class="n-data">${req || 'Por definir'}</div>
                 <div class="n-notes-title">Instrucciones Tácticas</div>
                 ${notesHTML}
+                ${squadHTML}
                 ${galleryHTML}
             `;
         }
@@ -1034,22 +1204,36 @@
             return nodes.map(node => `${node.id}: ${formatCircleSnippet(node)}`).join('\n');
         }
 
-        function copyTextToClipboard(text, okLabel, feedbackEl) {
+        function getPlanetTextsExport() {
+            const textsMap = {};
+            (currentPlanet.nodes || []).forEach((n, index) => {
+                const nodeId = n.id || `nodo-${index + 1}`;
+                const content = getNodeContent(nodeId, n);
+                textsMap[nodeId] = {
+                    req: content.req,
+                    squad: content.squad,
+                    notes: content.notes
+                };
+            });
+
+            return `"${matchedKey}": ${JSON.stringify(textsMap, null, 4)}`;
+        }
+
+        function copyTextToClipboard(text, okLabel, feedbackEl, statusEl) {
             if (!text) return;
             navigator.clipboard.writeText(text).then(() => {
-                if (calStatus) calStatus.textContent = okLabel;
+                if (statusEl) statusEl.textContent = okLabel;
                 if (feedbackEl) feedbackEl.textContent = 'Copiado al portapapeles';
             }).catch(() => {
-                if (calStatus) calStatus.textContent = 'Selecciona y copia';
+                if (statusEl) statusEl.textContent = 'Selecciona y copia';
                 if (feedbackEl) feedbackEl.textContent = 'Usa Ctrl+C para copiar';
             });
         }
 
-        function openExportModal() {
-            const summary = getAllNodesSummary();
-            if (calOutput) calOutput.textContent = summary;
+        function openModalWithText(titleText, text, okLabel, statusEl) {
+            if (exportModalTitle) exportModalTitle.textContent = titleText;
             if (exportTextarea) {
-                exportTextarea.value = summary;
+                exportTextarea.value = text;
             }
             if (modalCopyFeedback) modalCopyFeedback.textContent = '';
             if (exportBackdrop) {
@@ -1059,7 +1243,7 @@
                     exportTextarea.select();
                 }
             }
-            copyTextToClipboard(summary, 'Guardado y copiado', modalCopyFeedback);
+            copyTextToClipboard(text, okLabel, modalCopyFeedback, statusEl);
         }
 
         function closeExportModal() {
@@ -1068,9 +1252,43 @@
             }
         }
 
+        function syncEditorFromNode(nodeEl) {
+            if (!EDITOR_MODE || !nodeEl) return;
+            const nodeId = nodeEl.id;
+            const fallbackNode = planetNodesById[nodeId] || {};
+            const content = getNodeContent(nodeId, fallbackNode);
+
+            if (editorSelect) editorSelect.value = nodeId;
+            if (editorReq) editorReq.value = content.req;
+            if (editorSquad) editorSquad.value = content.squad;
+            if (editorNotes) editorNotes.value = (content.notes || []).join('\n');
+        }
+
+        function saveEditorCurrentNode() {
+            if (!activeNode || !activeNode.id) return;
+            const nodeId = activeNode.id;
+            const reqVal = (editorReq ? editorReq.value : '').trim() || 'Por definir';
+            const squadVal = (editorSquad ? editorSquad.value : '').trim();
+            const notesArr = (editorNotes ? editorNotes.value : '')
+                .split('\n')
+                .map(line => line.trim())
+                .filter(Boolean);
+
+            const updated = {
+                req: reqVal,
+                squad: squadVal,
+                notes: notesArr
+            };
+
+            savedContent[nodeId] = updated;
+            saveContentMap(savedContent);
+            applyContentToElement(activeNode, updated);
+            renderNodeInfo(activeNode);
+            if (editorStatus) editorStatus.textContent = 'Guardado';
+        }
+
         function syncCalibratorFromNode(nodeEl) {
             if (!calibratorOpen || !nodeEl) return;
-            activeNode = nodeEl;
             const circle = nodeEl.querySelector('circle');
             if (!circle) return;
 
@@ -1087,6 +1305,15 @@
             if (calOutput) {
                 calOutput.textContent = formatCircleSnippet(nodeEl);
             }
+        }
+
+        function selectNodeEverywhere(nodeEl) {
+            if (!nodeEl) return;
+            activeNode = nodeEl;
+            highlightNode(nodeEl);
+            renderNodeInfo(nodeEl);
+            syncEditorFromNode(nodeEl);
+            syncCalibratorFromNode(nodeEl);
         }
 
         function applyValuesToActiveNode() {
@@ -1142,13 +1369,57 @@
             }
         }
 
+        if (EDITOR_MODE && editorBox) {
+            editorBox.style.display = 'block';
+            setEditorMinimized(true);
+
+            if (editorMinimizeBtn) {
+                editorMinimizeBtn.addEventListener('click', function() {
+                    setEditorMinimized(!editorMinimized);
+                });
+            }
+
+            nodes.forEach((node, index) => {
+                const option = document.createElement('option');
+                option.value = node.id;
+                option.textContent = `${index + 1}. ${node.getAttribute('data-title') || node.id}`;
+                editorSelect.appendChild(option);
+            });
+
+            if (editorSelect) {
+                editorSelect.addEventListener('change', function() {
+                    const chosen = nodes.find(n => n.id === this.value);
+                    if (chosen) {
+                        selectNodeEverywhere(chosen);
+                        if (editorStatus) editorStatus.textContent = 'Listo';
+                    }
+                });
+            }
+
+            if (editorSaveBtn) {
+                editorSaveBtn.addEventListener('click', saveEditorCurrentNode);
+            }
+
+            if (editorExportBtn) {
+                editorExportBtn.addEventListener('click', function() {
+                    saveEditorCurrentNode();
+                    openModalWithText(
+                        `Editor Táctico · ${matchedKey} (textos-nodos.js)`,
+                        getPlanetTextsExport(),
+                        'Textos copiados',
+                        editorStatus
+                    );
+                });
+            }
+        }
+
         if (calibratorOpen && calBox) {
             calBox.style.display = 'block';
-            setMinimized(false);
+            setCalMinimized(true);
 
             if (calMinimizeBtn) {
                 calMinimizeBtn.addEventListener('click', function() {
-                    setMinimized(!calibratorMinimized);
+                    setCalMinimized(!calibratorMinimized);
                 });
             }
 
@@ -1159,33 +1430,14 @@
                 calSelect.appendChild(option);
             });
 
-            if (activeNode) {
-                syncCalibratorFromNode(activeNode);
-            }
-
             calPlaceToggle.addEventListener('click', function() {
                 setPlaceOnClick(!placeOnClickEnabled);
             });
 
-            if (svg) {
-                svg.addEventListener('click', function(e) {
-                    if (!calibratorOpen || !placeOnClickEnabled || !activeNode) return;
-                    const coords = clientToSvgCoords(e.clientX, e.clientY);
-                    if (!coords) return;
-
-                    calCx.value = coords.x;
-                    calCy.value = coords.y;
-                    applyValuesToActiveNode();
-                    skipNextNodeClick = true;
-                }, true);
-            }
-
             calSelect.addEventListener('change', function() {
                 const chosen = nodes.find(n => n.id === this.value);
                 if (chosen) {
-                    highlightNode(chosen);
-                    renderNodeInfo(chosen);
-                    syncCalibratorFromNode(chosen);
+                    selectNodeEverywhere(chosen);
                 }
             });
 
@@ -1246,26 +1498,68 @@
 
             calCopyBtn.addEventListener('click', function() {
                 if (!calOutput || !calOutput.textContent) return;
-                copyTextToClipboard(calOutput.textContent, 'Nodo copiado', null);
+                copyTextToClipboard(calOutput.textContent, 'Nodo copiado', null, calStatus);
             });
 
             calCopyAllBtn.addEventListener('click', function() {
-                openExportModal();
+                openModalWithText(
+                    'Coordenadas listas para pegar',
+                    getAllNodesSummary(),
+                    'Guardado y copiado',
+                    calStatus
+                );
             });
 
             calFinishBtn.addEventListener('click', function() {
-                openExportModal();
+                openModalWithText(
+                    'Coordenadas listas para pegar',
+                    getAllNodesSummary(),
+                    'Guardado y copiado',
+                    calStatus
+                );
                 setPlaceOnClick(false);
                 calibratorOpen = false;
                 calBox.style.display = 'none';
             });
         }
 
+        nodes.forEach(el => {
+            el.addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (calibratorOpen && placeOnClickEnabled && activeNode) {
+                    const coords = clientToSvgCoords(e.clientX, e.clientY);
+                    if (coords) {
+                        calCx.value = coords.x;
+                        calCy.value = coords.y;
+                        applyValuesToActiveNode();
+                    }
+                    return;
+                }
+                selectNodeEverywhere(this);
+            });
+        });
+
+        if (svg) {
+            svg.addEventListener('click', function(e) {
+                if (!calibratorOpen || !placeOnClickEnabled || !activeNode) return;
+                if (e.target.closest('.node-ring')) return;
+                const coords = clientToSvgCoords(e.clientX, e.clientY);
+                if (!coords) return;
+                calCx.value = coords.x;
+                calCy.value = coords.y;
+                applyValuesToActiveNode();
+            });
+        }
+
+        if (activeNode) {
+            selectNodeEverywhere(activeNode);
+        }
+
         if (modalCopyBtn) {
             modalCopyBtn.addEventListener('click', function() {
                 if (!exportTextarea) return;
                 exportTextarea.select();
-                copyTextToClipboard(exportTextarea.value, 'Todos copiados', modalCopyFeedback);
+                copyTextToClipboard(exportTextarea.value, 'Todos copiados', modalCopyFeedback, null);
             });
         }
 
@@ -1280,26 +1574,6 @@
                 }
             });
         }
-
-        nodes.forEach(el => {
-            el.addEventListener('click', function(e) {
-                if (skipNextNodeClick) {
-                    skipNextNodeClick = false;
-                    e.stopPropagation();
-                    return;
-                }
-                if (hasNodeInformedData(this)) {
-                    highlightNode(this);
-                    renderNodeInfo(this);
-                } else {
-                    highlightNode(null);
-                    renderIndexPlanetInfo();
-                }
-                if (calibratorOpen) {
-                    syncCalibratorFromNode(this);
-                }
-            });
-        });
     });
     </script>
 </body>
