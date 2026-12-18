@@ -596,7 +596,7 @@ const PLANET_NODES_DATA = {
                 "color": "#800080",
                 "cx": 301,
                 "cy": 197,
-                "r": 24
+                "r": 26
             },
             {
                 "id": "nodo-3",

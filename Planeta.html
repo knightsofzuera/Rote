@@ -162,7 +162,6 @@
             }
         }
 
-        /* Editor Táctico flotante en el lugar que ocupaba Anillo ROTE */
         #content-editor-box {
             position: absolute;
             bottom: 16px;
@@ -179,7 +178,6 @@
             display: none;
         }
 
-        /* Anillo ROTE dentro del recuadro derecho (#side-panel) */
         #calibrator-box {
             width: 100%;
             background: rgba(12, 14, 20, 0.96);
@@ -411,7 +409,7 @@
         }
 
         .editor-actions {
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: 1fr;
         }
 
         .cal-btn-copy {
@@ -777,7 +775,6 @@
                 </div>
 
                 <div class="editor-actions">
-                    <button id="editor-save-btn" type="button" class="editor-btn-save">Guardar nodo</button>
                     <button id="editor-export-btn" type="button" class="editor-btn-export">Exportar textos</button>
                 </div>
             </div>
@@ -850,8 +847,8 @@
                 <div id="export-modal-title" class="modal-title">Datos listos para pegar</div>
                 <span id="modal-copy-feedback" style="font-size:12px; color:#9ae6b4;"></span>
             </div>
-            <div class="modal-desc">
-                Copia este bloque y pégalo en <strong>textos-nodos.js</strong> para actualizar los textos del planeta:
+            <div id="export-modal-desc" class="modal-desc">
+                Copia este bloque y pégalo en <strong>datos-nodos.js</strong> para actualizar los nodos del planeta:
             </div>
             <textarea id="export-textarea" readonly></textarea>
             <div class="modal-footer">
@@ -914,35 +911,24 @@
         const textPlanetKey = Object.keys(EXTERNAL_TEXTS_DATA).find(
             k => k.toLowerCase() === matchedKey.toLowerCase()
         ) || matchedKey;
-        const externalPlanetTexts = EXTERNAL_TEXTS_DATA[textPlanetKey] || {};
 
         document.title = `${matchedKey} - Mapa Táctico ROTE`;
 
         const planetSlug = matchedKey.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-        const CONTENT_STORAGE_KEY = `rote_node_content_${planetSlug}_v1`;
         const COLOR_STORAGE_KEY = `rote_node_colors_${planetSlug}_v1`;
 
-        function loadSavedContent() {
-            try {
-                return JSON.parse(localStorage.getItem(CONTENT_STORAGE_KEY)) || {};
-            } catch (e) {
-                return {};
-            }
-        }
-
-        function saveContentMap(map) {
-            try {
-                localStorage.setItem(CONTENT_STORAGE_KEY, JSON.stringify(map));
-            } catch (e) {
-                // Ignorar si no está disponible
-            }
-        }
-
-        const savedContent = loadSavedContent();
+        const sidePanel = document.getElementById('info-content');
+        const svg = document.getElementById('planet-svg');
+        const planetImage = document.getElementById('planet-image');
+        const nodesLayer = document.getElementById('nodes-layer');
+        const mapContainer = document.getElementById('planet-map-container');
+        const planetLabel = currentPlanet.label || matchedKey;
+        const planetNodesById = {};
 
         function getNodeContent(nodeId, fallbackNode) {
-            const ov = savedContent[nodeId] || {};
-            const ext = externalPlanetTexts[nodeId] || {};
+            const extMap = EXTERNAL_TEXTS_DATA[textPlanetKey] || {};
+            const ext = extMap[nodeId] || {};
+
             const baseNotes = Array.isArray(ext.notes)
                 ? ext.notes
                 : (Array.isArray(fallbackNode && fallbackNode.notes) ? fallbackNode.notes : []);
@@ -956,9 +942,9 @@
                 : ((fallbackNode && fallbackNode.squad) || '');
 
             return {
-                req: ov.req !== undefined ? ov.req : baseReq,
-                squad: ov.squad !== undefined ? ov.squad : baseSquad,
-                notes: Array.isArray(ov.notes) ? ov.notes : baseNotes
+                req: baseReq,
+                squad: baseSquad,
+                notes: baseNotes
             };
         }
 
@@ -975,14 +961,6 @@
                 }
             });
         }
-
-        const sidePanel = document.getElementById('info-content');
-        const svg = document.getElementById('planet-svg');
-        const planetImage = document.getElementById('planet-image');
-        const nodesLayer = document.getElementById('nodes-layer');
-        const mapContainer = document.getElementById('planet-map-container');
-        const planetLabel = currentPlanet.label || matchedKey;
-        const planetNodesById = {};
 
         if (mapContainer) mapContainer.setAttribute('data-planet-label', planetLabel);
         if (svg && currentPlanet.viewBox) svg.setAttribute('viewBox', currentPlanet.viewBox);
@@ -1068,12 +1046,12 @@
         const editorReq = document.getElementById('editor-req');
         const editorSquad = document.getElementById('editor-squad');
         const editorNotes = document.getElementById('editor-notes');
-        const editorSaveBtn = document.getElementById('editor-save-btn');
         const editorExportBtn = document.getElementById('editor-export-btn');
         const editorStatus = document.getElementById('editor-status');
 
         const exportBackdrop = document.getElementById('export-modal-backdrop');
         const exportModalTitle = document.getElementById('export-modal-title');
+        const exportModalDesc = document.getElementById('export-modal-desc');
         const exportTextarea = document.getElementById('export-textarea');
         const modalCopyBtn = document.getElementById('modal-copy-btn');
         const modalCloseBtn = document.getElementById('modal-close-btn');
@@ -1230,8 +1208,9 @@
             });
         }
 
-        function openModalWithText(titleText, text, okLabel, statusEl) {
+        function openModalWithText(titleText, descHtml, text, okLabel, statusEl) {
             if (exportModalTitle) exportModalTitle.textContent = titleText;
+            if (exportModalDesc) exportModalDesc.innerHTML = descHtml;
             if (exportTextarea) {
                 exportTextarea.value = text;
             }
@@ -1264,7 +1243,7 @@
             if (editorNotes) editorNotes.value = (content.notes || []).join('\n');
         }
 
-        function saveEditorCurrentNode() {
+        function applyEditorFieldsToActiveNode() {
             if (!activeNode || !activeNode.id) return;
             const nodeId = activeNode.id;
             const reqVal = (editorReq ? editorReq.value : '').trim() || 'Por definir';
@@ -1280,11 +1259,12 @@
                 notes: notesArr
             };
 
-            savedContent[nodeId] = updated;
-            saveContentMap(savedContent);
+            if (!EXTERNAL_TEXTS_DATA[textPlanetKey]) {
+                EXTERNAL_TEXTS_DATA[textPlanetKey] = {};
+            }
+            EXTERNAL_TEXTS_DATA[textPlanetKey][nodeId] = updated;
             applyContentToElement(activeNode, updated);
             renderNodeInfo(activeNode);
-            if (editorStatus) editorStatus.textContent = 'Guardado';
         }
 
         function syncCalibratorFromNode(nodeEl) {
@@ -1391,20 +1371,22 @@
                     const chosen = nodes.find(n => n.id === this.value);
                     if (chosen) {
                         selectNodeEverywhere(chosen);
-                        if (editorStatus) editorStatus.textContent = 'Listo';
                     }
                 });
             }
 
-            if (editorSaveBtn) {
-                editorSaveBtn.addEventListener('click', saveEditorCurrentNode);
-            }
+            [editorReq, editorSquad, editorNotes].forEach(field => {
+                if (field) {
+                    field.addEventListener('input', applyEditorFieldsToActiveNode);
+                }
+            });
 
             if (editorExportBtn) {
                 editorExportBtn.addEventListener('click', function() {
-                    saveEditorCurrentNode();
+                    applyEditorFieldsToActiveNode();
                     openModalWithText(
                         `Editor Táctico · ${matchedKey} (textos-nodos.js)`,
+                        'Copia este bloque y pégalo en <strong>textos-nodos.js</strong> para actualizar los textos del planeta:',
                         getPlanetTextsExport(),
                         'Textos copiados',
                         editorStatus
@@ -1504,6 +1486,7 @@
             calCopyAllBtn.addEventListener('click', function() {
                 openModalWithText(
                     'Coordenadas listas para pegar',
+                    'Copia este bloque y pégalo en <strong>datos-nodos.js</strong> para actualizar los nodos del planeta:',
                     getAllNodesSummary(),
                     'Guardado y copiado',
                     calStatus
@@ -1513,6 +1496,7 @@
             calFinishBtn.addEventListener('click', function() {
                 openModalWithText(
                     'Coordenadas listas para pegar',
+                    'Copia este bloque y pégalo en <strong>datos-nodos.js</strong> para actualizar los nodos del planeta:',
                     getAllNodesSummary(),
                     'Guardado y copiado',
                     calStatus
