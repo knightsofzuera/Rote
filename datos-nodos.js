@@ -593,6 +593,7 @@ const PLANET_NODES_DATA = {
                 "req": "Por definir",
                 "notes": [],
                 "images": "",
+                "color": "#800080",
                 "cx": 301,
                 "cy": 197,
                 "r": 26
@@ -629,7 +630,7 @@ const PLANET_NODES_DATA = {
                 "req": "Por definir",
                 "notes": [],
                 "images": "",
-                "color": "#800080",
+                "color": "#55aaff",
                 "cx": 613,
                 "cy": 182,
                 "r": 24
